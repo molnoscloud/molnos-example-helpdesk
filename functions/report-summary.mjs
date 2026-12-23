@@ -15,8 +15,7 @@ const minutesBetween = (a, b) => (new Date(b) - new Date(a)) / 60000;
  * @description Staff reporting: pipeline counts, SLA attainment, agent
  * workload, and a 14-day created/resolved series.
  *
- * Computed from a full scan of the tickets table — honest about the
- * trade-off: this is O(tickets) per call. Fine up to low tens of
+ * Computed from a full scan of the tickets table. O(tickets) per call. Fine up to low tens of
  * thousands of tickets on a single node; beyond that this becomes a
  * scheduled rollup (MolnOS functions have no cron, so: an external
  * trigger or an admin pressing "refresh" with a longer wall clock).

@@ -19,10 +19,10 @@ A full helpdesk running on MolnOS: requester portal + staff console, SLA reporti
 1. **Never trust client-supplied identity.** Every function resolves the caller via `getCaller()` (token introspection against `/identity/whoami`). No emails from the body.
 2. **404, not 403, for other people's tickets.** Existence must not leak.
 3. **Internal notes never leave staff payloads.** `get-ticket` strips them for requesters; keep it that way.
-4. **Authorization is enforced in the function**, never in the UI. The UI merely hides staff tabs.
+4. **Authorization is enforced in the function**, never in the UI. The UI only hides staff tabs.
 5. **Internal state as KV + explicit index tables.** Write the ticket row first, then fix indexes, then activity. Don't invent a different order casually.
 6. **Events are fire-and-forget.** `audit-sink` is a subscriber, not a dependency — never make a request path wait on an event.
-7. Keep the API envelope honest: no SQL cosplay, no fake joins. Full scans are documented choices; secondary indexes exist because they were needed, not because they're pretty.
+7. Keep the API envelope straight: no SQL cosplay, no fake joins. Full scans are documented choices; secondary indexes exist because they were needed, not because they're pretty.
 8. If you change bindings in `molnos.json`, `molnos iac apply` deploys them — the deploy fails loudly on a bad binding; that is the system working.
 
 ## Verification
@@ -41,5 +41,5 @@ All e2e steps must pass against a fresh instance. When in doubt, destroy and re-
 
 - `report-summary` and unfiltered queue are O(tickets) scans (documented; no cron exists to roll up).
 - Index read-modify-write races on same-ticket concurrent writes (mitigated by rendering from the ticket row).
-- Attachments bucket is public-read (see README "Honest limits").
+- Attachments bucket is private; downloads are short-lived signed URLs (see README "Limits").
 - e2e depends on a local SMTP sink capturing magic links; it is a dev tool, not a portable test suite.
