@@ -155,7 +155,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .search-wrap { position: relative; flex: 1; min-width: 0; }
 .search-wrap svg { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--faint); pointer-events: none; }
 .search-wrap input {
-  width: 100%; padding: 0.62rem 0.75rem 0.62rem 2.35rem; font-size: 0.875rem; border-radius: 10px;
+  width: 100%; padding: 0.55rem 0.75rem 0.55rem 2.35rem; font-size: 0.875rem; border-radius: var(--radius-sm);
 }
 .search-wrap input::placeholder { color: var(--muted); }
 
@@ -184,7 +184,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .auth-brand { margin-bottom: 1.75rem; }
 .auth-form { display: grid; gap: 0.55rem; margin-top: 1.25rem; }
 .auth-form label { display: block; font-weight: 600; font-size: 0.8rem; color: var(--ink-soft); }
-.auth-form input { width: 100%; padding: 0.65rem 0.75rem; }
+.auth-form input { width: 100%; }
 .auth-form input { margin-bottom: 0.45rem; }
 
 /* ───────────────────────── Claim card ───────────────────────── */
@@ -338,7 +338,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
 #tab-console { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; height: 100%; }
 .console-layout { display: grid; grid-template-columns: minmax(19rem, 5fr) 7fr; gap: 1.25rem; align-items: stretch; flex: 1 1 auto; min-height: 0; }
 @media (max-width: 1080px) { .console-layout { grid-template-columns: 1fr; } }
-.queue-panel { display: flex; flex-direction: column; overflow: hidden; }
+.queue-panel { display: flex; flex-direction: column; overflow: hidden; margin-bottom: 0; }
 .queue-panel .panel-head { flex: 0 0 auto; }
 .queue-panel .filters { flex: 0 0 auto; }
 .queue-panel .ticket-list { overflow-y: auto; flex: 1; padding-right: 2px; margin: -2px; padding: 2px; }
@@ -424,7 +424,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .reply-box.internal-mode .reply-tools { background: #f0f0f0; border-top-color: var(--line-strong); }
 
 .canned-picker { display: flex; gap: 0.4rem; align-items: center; }
-.canned-picker select { max-width: 15rem; font-size: 0.82rem; padding: 0.4rem 1.8rem 0.4rem 0.55rem; }
+.canned-picker select { max-width: 15rem; }
 
 /* ───────────────────────── Sidebar of detail ───────────────────────── */
 
