@@ -131,5 +131,31 @@ const browser = await chromium.launch();
   await ctx.close();
 }
 
+/* 4. Mobile (390px) — the primary screens on a phone */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await signIn(page, ADMIN);
+  await page.waitForSelector('#tab-console:not(.hidden)', { timeout: 10000 });
+  await page.waitForSelector('#queue-tickets .ticket-item', { timeout: 8000 });
+  await page.screenshot({ path: 'docs/mobile-queue.png' });
+  await page.click('#status-chips .chip[data-status="pending"]');
+  await page.waitForTimeout(500);
+  await page.click('#queue-tickets .ticket-item >> text=VPN drops');
+  await page.waitForSelector('#reply-body', { timeout: 8000 });
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: 'docs/mobile-ticket.png' });
+  await ctx.close();
+}
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await signIn(page, SAM);
+  await page.waitForSelector('#my-tickets .ticket-item', { timeout: 8000 });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'docs/mobile-my-requests.png' });
+  await ctx.close();
+}
+
 await browser.close();
 console.log('screenshots regenerated');
