@@ -155,7 +155,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .search-wrap { position: relative; flex: 1; min-width: 0; }
 .search-wrap svg { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--faint); pointer-events: none; }
 .search-wrap input {
-  width: 100%; padding: 0.62rem 0.75rem 0.62rem 2.35rem; font-size: 0.95rem; border-radius: 10px;
+  width: 100%; padding: 0.62rem 0.75rem 0.62rem 2.35rem; font-size: 0.875rem; border-radius: 10px;
 }
 .search-wrap input::placeholder { color: var(--muted); }
 
