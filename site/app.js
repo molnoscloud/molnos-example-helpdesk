@@ -477,7 +477,6 @@ $('#status-chips').addEventListener('click', (e) => {
 $('#q-search').addEventListener('input', debounce(() => { state.queue.q = $('#q-search').value.trim(); loadQueue(); }, 280));
 $('#q-assignee').addEventListener('change', () => { state.queue.assignee = $('#q-assignee').value; loadQueue(); });
 $('#q-priority').addEventListener('change', () => { state.queue.priority = $('#q-priority').value; loadQueue(); });
-$('#refresh-queue').addEventListener('click', () => { loadQueue(); refreshCounts(); });
 
 function debounce(fn, ms) {
   let t;
