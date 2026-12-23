@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>MolnOS Helpdesk — the self-hosted helpdesk</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23155e75'/%3E%3Cpath d='M28 60V40l22 15 22-15v20' stroke='%23f2fafc' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23000'/%3E%3Cpath d='M28 60V40l22 15 22-15v20' stroke='%23fff' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -15,7 +15,7 @@
         <div class="signin-card">
           <div class="signin-hero">
             <div class="brand brand-lg">
-              <svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#155e75"/><path d="M28 60V40l22 15 22-15v20" stroke="#f2fafc" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#000"/><path d="M28 60V40l22 15 22-15v20" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <div>
                 <div class="brand-name">MolnOS Helpdesk</div>
                 <div class="brand-sub">by MolnOS</div>
@@ -62,7 +62,7 @@
       <div class="claim-wrap">
         <div class="claim-card">
           <div class="brand brand-lg">
-            <svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#155e75"/><path d="M28 60V40l22 15 22-15v20" stroke="#f2fafc" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#000"/><path d="M28 60V40l22 15 22-15v20" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <div>
               <div class="brand-name">MolnOS Helpdesk</div>
               <div class="brand-sub">First-run setup</div>
@@ -81,7 +81,7 @@
     <div id="view-app" class="view hidden">
       <aside class="sidebar">
         <div class="sidebar-brand">
-          <svg class="brand-logo brand-logo-sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#155e75"/><path d="M28 60V40l22 15 22-15v20" stroke="#f2fafc" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="brand-logo brand-logo-sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#000"/><path d="M28 60V40l22 15 22-15v20" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <div class="sidebar-brand-text">
             <span class="sidebar-title">Helpdesk</span>
             <span class="sidebar-sub">MolnOS</span>
@@ -120,6 +120,10 @@
             <span>Staff</span>
           </button>
         </nav>
+
+        <button id="signout-mobile" class="icon-btn sidebar-mobile-signout" title="Sign out" aria-label="Sign out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
 
         <div class="sidebar-foot">
           <div class="sidebar-user">
@@ -215,7 +219,7 @@
               <div class="panel detail-panel" id="queue-detail">
                 <div class="empty-detail">
                   <div class="empty-illustration">
-                    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M14 8h36a4 4 0 0 1 4 4v40l-11-6H14a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" stroke="#d4d4d0" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 24h24M20 33h16" stroke="#e4e4e0" stroke-width="2.5" stroke-linecap="round"/></svg>
+                    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M14 8h36a4 4 0 0 1 4 4v40l-11-6H14a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" stroke="#d4d4d4" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 24h24M20 33h16" stroke="#e5e5e5" stroke-width="2.5" stroke-linecap="round"/></svg>
                   </div>
                   <h3>Pick a ticket from the queue</h3>
                   <p class="muted">or press <kbd>⌘K</kbd> and type a ticket number.</p>

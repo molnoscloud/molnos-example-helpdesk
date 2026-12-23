@@ -74,7 +74,7 @@ const initialsOf = (email) => {
 };
 const avatar = (email, cls = 'avatar') => {
   const hue = avatarHue(email);
-  return `<span class="${cls}" style="background: linear-gradient(135deg, hsl(${hue} 62% 55%), hsl(${(hue + 38) % 360} 62% 40%))" aria-hidden="true">${escapeHtml(initialsOf(email))}</span>`;
+  return `<span class="${cls}" style="background: hsl(0 0% ${14 + (hue % 26)}%)" aria-hidden="true">${escapeHtml(initialsOf(email))}</span>`;
 };
 const shortEmail = (email) => escapeHtml(String(email).split('@')[0]);
 
@@ -870,26 +870,26 @@ function seriesChart(series) {
   const resolvedPts = points('resolved');
   const dots = series
     .flatMap((d, i) => [
-      `<circle cx="${x(i)}" cy="${y(d.created)}" r="2.4" fill="#155e75"><title>${escapeHtml(d.day)} — ${d.created} created</title></circle>`,
-      `<circle cx="${x(i)}" cy="${y(d.resolved)}" r="2.4" fill="#047857"><title>${escapeHtml(d.day)} — ${d.resolved} resolved</title></circle>`
+      `<circle cx="${x(i)}" cy="${y(d.created)}" r="2.4" fill="#000"><title>${escapeHtml(d.day)} — ${d.created} created</title></circle>`,
+      `<circle cx="${x(i)}" cy="${y(d.resolved)}" r="2.4" fill="#737373"><title>${escapeHtml(d.day)} — ${d.resolved} resolved</title></circle>`
     ])
     .join('');
   const labels = series
-    .map((d, i) => (i % 2 === 0 ? `<text x="${x(i)}" y="${h + labelH - 4}" text-anchor="middle" font-size="9" fill="#98a2b3">${fmtDay(d.day)}</text>` : ''))
+    .map((d, i) => (i % 2 === 0 ? `<text x="${x(i)}" y="${h + labelH - 4}" text-anchor="middle" font-size="9" fill="#a3a3a3">${fmtDay(d.day)}</text>` : ''))
     .join('');
-  const grid = [0.25, 0.5, 0.75].map((f) => `<line x1="${pad}" x2="${w - pad}" y1="${h * f}" y2="${h * f}" stroke="#eef0f3" stroke-width="1"/>`).join('');
+  const grid = [0.25, 0.5, 0.75].map((f) => `<line x1="${pad}" x2="${w - pad}" y1="${h * f}" y2="${h * f}" stroke="#e5e5e5" stroke-width="1"/>`).join('');
   return `
     <svg class="series-svg" viewBox="0 0 ${w} ${h + labelH}" role="img" aria-label="Tickets created and resolved per day over the last 14 days">
       <defs>
         <linearGradient id="createdFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#155e75" stop-opacity="0.25"/>
-          <stop offset="1" stop-color="#155e75" stop-opacity="0"/>
+          <stop offset="0" stop-color="#000" stop-opacity="0.25"/>
+          <stop offset="1" stop-color="#000" stop-opacity="0"/>
         </linearGradient>
       </defs>
       ${grid}
       <polygon points="${createdPts} ${x(series.length - 1).toFixed(1)},${h} ${pad},${h}" fill="url(#createdFill)"/>
-      <polyline points="${createdPts}" fill="none" stroke="#155e75" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-      <polyline points="${resolvedPts}" fill="none" stroke="#047857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${createdPts}" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${resolvedPts}" fill="none" stroke="#737373" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
       ${dots}
       ${labels}
     </svg>`;
@@ -921,7 +921,7 @@ async function loadReports() {
       <div class="chart-card">
         <div class="chart-head">
           <h3>Last 14 days</h3>
-          <div class="chart-legend"><span><span class="legend-dot" style="background:#155e75"></span>created</span><span><span class="legend-dot" style="background:#047857"></span>resolved</span></div>
+          <div class="chart-legend"><span><span class="legend-dot" style="background:#000"></span>created</span><span><span class="legend-dot" style="background:#737373"></span>resolved</span></div>
         </div>
         ${seriesChart(r.series)}
       </div>
@@ -1207,6 +1207,7 @@ $('#tabs').addEventListener('click', (e) => {
   if (btn) switchTab(btn.dataset.tab);
 });
 $('#signout').addEventListener('click', () => api.logout());
+$('#signout-mobile').addEventListener('click', () => api.logout());
 $('#claim-signout').addEventListener('click', () => api.logout());
 $('#refresh-contextual').addEventListener('click', () => LOADED[state.tab]?.());
 $('#quick-new').addEventListener('click', () => openModal('modal-new-ticket'));
