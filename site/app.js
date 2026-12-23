@@ -628,10 +628,10 @@ async function renderTicketDetail(container, data) {
         <div><label for="sb-priority">Priority</label>
           <div class="select-wrap"><select id="sb-priority">${['low','normal','high','urgent'].map((p) => `<option value="${p}" ${p === ticket.priority ? 'selected' : ''}>${p}</option>`).join('')}</select><svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
         </div>
-        <div><label for="sb-tags">Tags</label>
+        <div class="sb-tags-cell"><label for="sb-tags">Tags</label>
           <input id="sb-tags" type="text" value="${escapeHtml((ticket.tags ?? []).join(', '))}" maxlength="200" placeholder="printer, floor-2" />
         </div>
-        <div style="align-self:end"><button class="btn btn-primary" id="sb-apply">Apply changes</button></div>
+        <div class="sb-apply-cell"><button class="btn btn-primary" id="sb-apply">Apply changes</button></div>
       </div>` : canRequesterClose ? `
       <div class="sidebar-card">
         <div style="grid-column:1/-1"><span class="muted">This request is with our team. You can close it any time if it doesn’t fit anymore.</span></div>

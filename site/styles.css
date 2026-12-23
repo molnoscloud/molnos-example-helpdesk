@@ -723,3 +723,10 @@ code { font-size: 0.85em; }
 .sidebar-card select {
   text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
 }
+
+.sb-tags-cell { grid-column: 1 / -2; }
+.sb-apply-cell { grid-column: -2 / -1; align-self: end; justify-self: end; }
+@media (max-width: 600px) {
+  .sb-tags-cell, .sb-apply-cell { grid-column: 1 / -1; }
+  .sb-apply-cell { justify-self: end; }
+}
