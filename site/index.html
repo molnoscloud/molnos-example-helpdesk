@@ -22,11 +22,11 @@
               </div>
             </div>
             <h1 class="hero-title">A real helpdesk,<br />minus the subscription.</h1>
-            <p class="hero-copy">Ticketing, SLA tracking, canned responses, and a full audit trail — one static site and a set of functions on your own MolnOS instance. No per-seat fees. No third parties.</p>
+            <p class="hero-copy">Ticketing, SLA tracking, canned responses, and a full audit trail — one static site and a set of functions on your own MolnOS instance.</p>
             <ul class="hero-points">
               <li>
                 <span class="hero-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
-                <span><strong>Private by construction</strong><br />AES-256 encryption at rest. Your database, your keys, your hardware.</span>
+                <span><strong>Private by construction</strong><br />AES-256 encryption at rest; your data stays on your instance.</span>
               </li>
               <li>
                 <span class="hero-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
@@ -37,7 +37,6 @@
                 <span><strong>Three roles, enforced</strong><br />Requesters, agents, and admins. Permissions checked server-side, every call.</span>
               </li>
             </ul>
-            <div class="hero-foot">Self-hosted · No external services · Your hardware, your keys</div>
           </div>
           <div class="signin-panel">
             <div class="signin-panel-inner">
@@ -70,7 +69,7 @@
             </div>
           </div>
           <h2>This install needs its first admin</h2>
-          <p class="muted">The first person to claim it becomes the administrator. You’ll manage the staff roster from then on — add agents, promote admins, remove people.</p>
+          <p class="muted">The first person to claim it becomes administrator.</p>
           <button class="btn btn-primary btn-block btn-lg" id="claim-admin-btn">Claim administrator seat</button>
           <p id="claim-note" class="signin-note" role="status"></p>
           <button class="btn btn-ghost btn-block" id="claim-signout">Sign out instead</button>
@@ -242,7 +241,6 @@
           <section id="tab-audit" class="tabpanel hidden">
             <div class="panel">
               <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Audit trail</h2><button class="btn btn-ghost btn-sm" id="refresh-audit">Refresh</button></div>
-              <p class="muted audit-hint">Every state change emits a platform event; the <code>audit-sink</code> function writes it here.</p>
               <div class="table-wrap">
                 <table class="table">
                   <thead><tr><th>When</th><th>Event</th><th>Ticket</th><th>Actor</th><th>Summary</th></tr></thead>
@@ -262,7 +260,7 @@
                   Add member
                 </button>
               </div>
-              <p class="muted">Agents work the queue and see customer data. Admins additionally manage this roster — nobody can remove the last administrator.</p>
+              <p class="muted">Agents work the queue. Admins manage this roster. The last administrator can’t be removed.</p>
               <div class="staff-grid">
                 <div class="staff-col">
                   <div class="staff-col-head"><h3>Administrators</h3><span class="count-pill" id="admin-count">–</span></div>

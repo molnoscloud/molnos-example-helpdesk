@@ -11,7 +11,7 @@ Inbox proves the primitives work for a toy. Builder proves MolnOS can host an AI
 - **Multi-role RBAC** — requesters, agents, and administrators, with an app-level staff roster layered on MolnOS instance users.
 - **A real workflow** — open → pending → resolved → closed, reopen on requester reply, SLA clocks on every ticket.
 - **A genuinely relational-shaped data model** on a KV store — tickets, replies, activity, and hand-maintained secondary indexes (by status, assignee, and requester) — done deliberately, documented, and honest about its trade-offs.
-- **Auditability** — every state change emits a platform event; a subscribed function (`audit-sink`) writes the audit trail. It's not a log line, it's the event bus.
+- **Auditability** — every state change emits a platform event; a subscribed function (`audit-sink`) writes the audit trail.
 - **Attachments** — funneled through a function that validates content type and size before writing to storage (the base `user` role has no `storage.object.write`).
 
 ## What it is not

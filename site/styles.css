@@ -196,7 +196,6 @@ textarea { resize: vertical; min-height: 4.5rem; }
   background: rgba(21, 94, 117, 0.14); color: var(--accent); border: 1px solid rgba(21, 94, 117, 0.3);
 }
 .hero-point-icon svg { width: 18px; height: 18px; }
-.hero-foot { margin-top: auto; padding-top: 2rem; font-size: 0.78rem; color: #8b93a8; border-top: 1px solid rgba(255, 255, 255, 0.07); padding-top: 1.1rem; letter-spacing: 0.02em; }
 
 .signin-panel { display: grid; place-items: center; padding: 2.5rem; background: var(--panel); }
 .signin-panel-inner { width: 100%; max-width: 22rem; }
@@ -538,8 +537,6 @@ textarea { resize: vertical; min-height: 4.5rem; }
 
 /* ───────────────────────── Audit ───────────────────────── */
 
-.audit-hint { margin-top: -0.25rem; font-size: 0.8rem; }
-.audit-hint code { background: var(--panel-soft); border: 1px solid var(--line); border-radius: 5px; padding: 0.05rem 0.35rem; font-size: 0.85em; }
 .event-pill { display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 6px; padding: 0.1rem 0.45rem; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 .event-pill.created { background: var(--open-soft); color: var(--open); }
 .event-pill.replied { background: var(--pending-soft); color: var(--pending); }
@@ -636,7 +633,6 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .bubble .avatar { width: 30px; height: 30px; font-size: 0.66rem; }
 .empty-state strong { color: var(--ink-soft); font-size: 0.95rem; }
 .empty-illustration svg { color: var(--faint); }
-.audit-hint { margin-top: -0.3rem; }
 code { font-size: 0.85em; }
 .h-icon { position: relative; top: -1px; }
 .panel-head-sticky { position: sticky; top: 0; background: var(--panel); z-index: 1; padding-top: .1rem; }
