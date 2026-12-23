@@ -870,8 +870,8 @@ function seriesChart(series) {
   const resolvedPts = points('resolved');
   const dots = series
     .flatMap((d, i) => [
-      `<circle cx="${x(i)}" cy="${y(d.created)}" r="2.4" fill="#2563eb"><title>${escapeHtml(d.day)} — ${d.created} created</title></circle>`,
-      `<circle cx="${x(i)}" cy="${y(d.resolved)}" r="2.4" fill="#10b981"><title>${escapeHtml(d.day)} — ${d.resolved} resolved</title></circle>`
+      `<circle cx="${x(i)}" cy="${y(d.created)}" r="2.4" fill="#155e75"><title>${escapeHtml(d.day)} — ${d.created} created</title></circle>`,
+      `<circle cx="${x(i)}" cy="${y(d.resolved)}" r="2.4" fill="#047857"><title>${escapeHtml(d.day)} — ${d.resolved} resolved</title></circle>`
     ])
     .join('');
   const labels = series
@@ -882,14 +882,14 @@ function seriesChart(series) {
     <svg class="series-svg" viewBox="0 0 ${w} ${h + labelH}" role="img" aria-label="Tickets created and resolved per day over the last 14 days">
       <defs>
         <linearGradient id="createdFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#2563eb" stop-opacity="0.25"/>
-          <stop offset="1" stop-color="#2563eb" stop-opacity="0"/>
+          <stop offset="0" stop-color="#155e75" stop-opacity="0.25"/>
+          <stop offset="1" stop-color="#155e75" stop-opacity="0"/>
         </linearGradient>
       </defs>
       ${grid}
       <polygon points="${createdPts} ${x(series.length - 1).toFixed(1)},${h} ${pad},${h}" fill="url(#createdFill)"/>
-      <polyline points="${createdPts}" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-      <polyline points="${resolvedPts}" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${createdPts}" fill="none" stroke="#155e75" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${resolvedPts}" fill="none" stroke="#047857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
       ${dots}
       ${labels}
     </svg>`;
@@ -921,7 +921,7 @@ async function loadReports() {
       <div class="chart-card">
         <div class="chart-head">
           <h3>Last 14 days</h3>
-          <div class="chart-legend"><span><span class="legend-dot" style="background:#2563eb"></span>created</span><span><span class="legend-dot" style="background:#10b981"></span>resolved</span></div>
+          <div class="chart-legend"><span><span class="legend-dot" style="background:#155e75"></span>created</span><span><span class="legend-dot" style="background:#047857"></span>resolved</span></div>
         </div>
         ${seriesChart(r.series)}
       </div>
