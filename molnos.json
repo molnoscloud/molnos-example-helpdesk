@@ -1,0 +1,766 @@
+{
+  "$schema": "https://schemas.molnos.cloud/schema-iac-v2.json",
+  "version": "1",
+  "context": {
+    "name": "helpdesk-demo",
+    "intent": "A complete helpdesk: multi-role request tracking with SLA reporting, canned responses, attachments, and an event-driven audit trail. Demonstrates sites, functions (artifact deploys + event triggers), databases (KV with hand-built secondary indexes), storage, schemas, applications, events, and observability on MolnOS.",
+    "attributes": {
+      "domain": "support",
+      "tier": "example"
+    }
+  },
+  "resources": {
+    "functions": {
+      "setup-status": {
+        "source": "dist/setup-status.js",
+        "id": "htdsetup",
+        "methods": [
+          "GET"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read"
+                ],
+                "targets": [
+                  "helpdesk-meta"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "claim-admin": {
+        "source": "dist/claim-admin.js",
+        "id": "htdclaim",
+        "methods": [
+          "POST"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read",
+                  "write"
+                ],
+                "targets": [
+                  "helpdesk-meta"
+                ]
+              },
+              {
+                "resource": "table",
+                "actions": [
+                  "write"
+                ],
+                "targets": [
+                  "helpdesk-activity"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "list-staff": {
+        "source": "dist/list-staff.js",
+        "id": "htdstlst",
+        "methods": [
+          "GET"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read"
+                ],
+                "targets": [
+                  "helpdesk-meta"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "set-staff": {
+        "source": "dist/set-staff.js",
+        "id": "htdstset",
+        "methods": [
+          "POST"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read",
+                  "write"
+                ],
+                "targets": [
+                  "helpdesk-meta"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "create-ticket": {
+        "source": "dist/create-ticket.js",
+        "id": "htdcreat",
+        "methods": [
+          "POST"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read",
+                  "write"
+                ],
+                "targets": [
+                  "helpdesk-meta",
+                  "helpdesk-idx"
+                ]
+              },
+              {
+                "resource": "table",
+                "actions": [
+                  "write"
+                ],
+                "targets": [
+                  "helpdesk-tickets",
+                  "helpdesk-activity"
+                ]
+              }
+            ]
+          },
+          {
+            "service": "schemas",
+            "permissions": [
+              {
+                "resource": "schema",
+                "actions": [
+                  "validate"
+                ],
+                "targets": [
+                  "helpdesk-ticket-input"
+                ]
+              }
+            ]
+          },
+          {
+            "service": "events",
+            "permissions": [
+              {
+                "resource": "event",
+                "actions": [
+                  "emit"
+                ],
+                "targets": [
+                  "helpdesk.ticket.created"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "list-tickets": {
+        "source": "dist/list-tickets.js",
+        "id": "htdlstim",
+        "methods": [
+          "GET"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read"
+                ],
+                "targets": [
+                  "helpdesk-tickets",
+                  "helpdesk-idx",
+                  "helpdesk-meta"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "get-ticket": {
+        "source": "dist/get-ticket.js",
+        "id": "htdgettk",
+        "methods": [
+          "POST",
+          "GET"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read"
+                ],
+                "targets": [
+                  "helpdesk-tickets",
+                  "helpdesk-replies",
+                  "helpdesk-activity",
+                  "helpdesk-meta"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "reply-ticket": {
+        "source": "dist/reply-ticket.js",
+        "id": "htdreply",
+        "methods": [
+          "POST"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read"
+                ],
+                "targets": [
+                  "helpdesk-tickets",
+                  "helpdesk-meta",
+                  "helpdesk-idx"
+                ]
+              },
+              {
+                "resource": "table",
+                "actions": [
+                  "write"
+                ],
+                "targets": [
+                  "helpdesk-tickets",
+                  "helpdesk-replies",
+                  "helpdesk-activity",
+                  "helpdesk-idx"
+                ]
+              }
+            ]
+          },
+          {
+            "service": "schemas",
+            "permissions": [
+              {
+                "resource": "schema",
+                "actions": [
+                  "validate"
+                ],
+                "targets": [
+                  "helpdesk-reply-input"
+                ]
+              }
+            ]
+          },
+          {
+            "service": "events",
+            "permissions": [
+              {
+                "resource": "event",
+                "actions": [
+                  "emit"
+                ],
+                "targets": [
+                  "helpdesk.ticket.replied"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "update-ticket": {
+        "source": "dist/update-ticket.js",
+        "id": "htdupdtk",
+        "methods": [
+          "POST"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read"
+                ],
+                "targets": [
+                  "helpdesk-tickets",
+                  "helpdesk-meta",
+                  "helpdesk-idx"
+                ]
+              },
+              {
+                "resource": "table",
+                "actions": [
+                  "write"
+                ],
+                "targets": [
+                  "helpdesk-tickets",
+                  "helpdesk-idx",
+                  "helpdesk-activity"
+                ]
+              }
+            ]
+          },
+          {
+            "service": "events",
+            "permissions": [
+              {
+                "resource": "event",
+                "actions": [
+                  "emit"
+                ],
+                "targets": [
+                  "helpdesk.ticket.updated"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "list-canned": {
+        "source": "dist/list-canned.js",
+        "id": "htdclst",
+        "methods": [
+          "GET"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read"
+                ],
+                "targets": [
+                  "helpdesk-canned",
+                  "helpdesk-meta"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "save-canned": {
+        "source": "dist/save-canned.js",
+        "id": "htdcsave",
+        "methods": [
+          "POST"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read"
+                ],
+                "targets": [
+                  "helpdesk-meta"
+                ]
+              },
+              {
+                "resource": "table",
+                "actions": [
+                  "write"
+                ],
+                "targets": [
+                  "helpdesk-canned"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "delete-canned": {
+        "source": "dist/delete-canned.js",
+        "id": "htdcdell",
+        "methods": [
+          "POST"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read"
+                ],
+                "targets": [
+                  "helpdesk-meta"
+                ]
+              },
+              {
+                "resource": "table",
+                "actions": [
+                  "delete"
+                ],
+                "targets": [
+                  "helpdesk-canned"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "upload-attachment": {
+        "source": "dist/upload-attachment.js",
+        "id": "htdupatt",
+        "methods": [
+          "POST"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "storage",
+            "permissions": [
+              {
+                "resource": "object",
+                "actions": [
+                  "write"
+                ],
+                "targets": [
+                  "helpdesk-attachments"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "report-summary": {
+        "source": "dist/report-summary.js",
+        "id": "htdrprts",
+        "methods": [
+          "GET"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read"
+                ],
+                "targets": [
+                  "helpdesk-tickets",
+                  "helpdesk-meta"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "list-audit": {
+        "source": "dist/list-audit.js",
+        "id": "htdaudit",
+        "methods": [
+          "GET"
+        ],
+        "allowUnauthenticated": true,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "read"
+                ],
+                "targets": [
+                  "helpdesk-audit",
+                  "helpdesk-meta"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "http"
+          }
+        ]
+      },
+      "audit-sink": {
+        "source": "dist/audit-sink.js",
+        "id": "htdsinkx",
+        "allowUnauthenticated": false,
+        "bindings": [
+          {
+            "service": "databases",
+            "permissions": [
+              {
+                "resource": "table",
+                "actions": [
+                  "write"
+                ],
+                "targets": [
+                  "helpdesk-audit"
+                ]
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "type": "event",
+            "eventName": "helpdesk.ticket.created"
+          },
+          {
+            "type": "event",
+            "eventName": "helpdesk.ticket.replied"
+          },
+          {
+            "type": "event",
+            "eventName": "helpdesk.ticket.updated"
+          }
+        ]
+      }
+    },
+    "databases": {
+      "helpdesk-tickets": {},
+      "helpdesk-replies": {},
+      "helpdesk-activity": {},
+      "helpdesk-meta": {},
+      "helpdesk-idx": {},
+      "helpdesk-canned": {},
+      "helpdesk-audit": {}
+    },
+    "storage": {
+      "helpdesk-attachments": {
+        "public": true
+      }
+    },
+    "sites": {
+      "helpdesk-site": {
+        "source": "site"
+      }
+    },
+    "schemas": {
+      "helpdesk-ticket-input": {
+        "description": "Input for creating a helpdesk ticket",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 200
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 5000
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "low",
+                "normal",
+                "high",
+                "urgent"
+              ]
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "contentType": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "name"
+                ]
+              }
+            }
+          },
+          "required": [
+            "subject",
+            "body"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "helpdesk-reply-input": {
+        "description": "Input for replying to a helpdesk ticket",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "ticketId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 5000
+            },
+            "internal": {
+              "type": "boolean"
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "contentType": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "name"
+                ]
+              }
+            }
+          },
+          "required": [
+            "ticketId",
+            "body"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "applications": {
+      "helpdesk-app": {
+        "id": "helpdsk1",
+        "description": "MolnOS Helpdesk Application",
+        "redirectUris": [
+          "http://127.0.0.1:3310/sites/projects/helpdesk-site/auth-callback.html"
+        ]
+      }
+    }
+  },
+  "identities": {
+    "users": {},
+    "serviceAccounts": {}
+  }
+}

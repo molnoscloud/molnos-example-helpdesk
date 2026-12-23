@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>MolnOS Helpdesk — serious support software, minus the SaaS bill</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%230f172a'/%3E%3Cpath d='M28 62V38l22 14 22-14v24' stroke='%23f59e0b' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- ═══════════ Sign in ═══════════ -->
+    <div id="view-signin" class="view hidden">
+      <div class="signin-wrap">
+        <div class="signin-card">
+          <div class="brand brand-lg">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-name">MolnOS&nbsp;Helpdesk</span>
+          </div>
+          <p class="tagline">Serious support software — SLA tracking, canned responses, attachments, reporting — running entirely on your own MolnOS instance. No third-party anything.</p>
+          <form id="signin-form">
+            <label for="signin-email">Work email</label>
+            <input id="signin-email" type="email" required autocomplete="email" placeholder="you@example.com" />
+            <button type="submit" class="btn btn-primary btn-block" id="signin-submit">Email me a sign-in link</button>
+          </form>
+          <p id="signin-note" class="signin-note"></p>
+          <p class="fineprint">Access is limited to users of this MolnOS instance — ask your admin for an account. No self-signup.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ First-run claim ═══════════ -->
+    <div id="view-claim" class="view hidden">
+      <div class="signin-wrap">
+        <div class="signin-card">
+          <div class="brand brand-lg"><span class="brand-mark"></span><span class="brand-name">MolnOS&nbsp;Helpdesk</span></div>
+          <h2>This helpdesk has no administrator yet</h2>
+          <p class="muted">The first person to claim the install becomes its administrator. They can then promote agents and other admins.</p>
+          <button class="btn btn-primary btn-block" id="claim-admin-btn">Claim administrator seat</button>
+          <p id="claim-note" class="signin-note"></p>
+          <button class="btn btn-ghost btn-block" id="claim-signout">Sign out instead</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ App shell ═══════════ -->
+    <div id="view-app" class="view hidden">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-name">MolnOS&nbsp;Helpdesk</span>
+          </div>
+          <nav class="tabs" id="tabs">
+            <button data-tab="my" class="tab">My requests</button>
+            <button data-tab="console" class="tab staff-only hidden">Console</button>
+            <button data-tab="reports" class="tab staff-only hidden">Reports</button>
+            <button data-tab="audit" class="tab staff-only hidden">Audit</button>
+            <button data-tab="staff" class="tab admin-only hidden">Staff</button>
+          </nav>
+          <div class="topbar-right">
+            <span id="who" class="who"></span>
+            <button id="signout" class="btn btn-ghost btn-sm">Sign out</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- My requests -->
+        <section id="tab-my" class="tabpanel">
+          <div class="panel new-ticket-panel">
+            <div class="panel-head"><h2>New request</h2></div>
+            <form id="new-ticket-form" class="new-ticket-form">
+              <input id="nt-subject" type="text" required maxlength="200" placeholder="Subject — e.g. “Printer on floor 2 won’t wake”" />
+              <textarea id="nt-body" required maxlength="5000" rows="3" placeholder="What happened? What did you expect?"></textarea>
+              <div class="form-row">
+                <select id="nt-priority" aria-label="Priority">
+                  <option value="low">Low</option>
+                  <option value="normal" selected>Normal</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </select>
+                <label class="attach-btn">
+                  <input id="nt-attachments" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,text/csv,application/zip" hidden />
+                  Attach files
+                </label>
+                <span id="nt-files" class="file-chips"></span>
+                <button type="submit" class="btn btn-primary" id="nt-submit">Submit request</button>
+              </div>
+            </form>
+            <p id="nt-note" class="signin-note"></p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>My requests</h2><button class="btn btn-ghost btn-sm" id="refresh-my">Refresh</button></div>
+            <ul id="my-tickets" class="ticket-list"></ul>
+          </div>
+        </section>
+
+        <!-- Console (staff) -->
+        <section id="tab-console" class="tabpanel hidden">
+          <div class="console-layout">
+            <div class="panel queue-panel">
+              <div class="panel-head"><h2>Queue</h2><button class="btn btn-ghost btn-sm" id="refresh-queue">Refresh</button></div>
+              <div class="filters">
+                <div class="chip-row" id="status-chips">
+                  <button class="chip active" data-status="">All</button>
+                  <button class="chip" data-status="open">Open</button>
+                  <button class="chip" data-status="pending">Pending</button>
+                  <button class="chip" data-status="resolved">Resolved</button>
+                  <button class="chip" data-status="closed">Closed</button>
+                </div>
+                <div class="filter-row">
+                  <input id="q-search" type="search" placeholder="Search subject, body, requester or #number…" />
+                  <select id="q-assignee">
+                    <option value="">Any assignee</option>
+                    <option value="me">Mine</option>
+                    <option value="unassigned">Unassigned</option>
+                  </select>
+                  <select id="q-priority">
+                    <option value="">Any priority</option>
+                    <option value="urgent">Urgent</option>
+                    <option value="high">High</option>
+                    <option value="normal">Normal</option>
+                    <option value="low">Low</option>
+                  </select>
+                </div>
+              </div>
+              <ul id="queue-tickets" class="ticket-list dense"></ul>
+            </div>
+            <div class="panel detail-panel" id="queue-detail">
+              <div class="empty-detail">Pick a ticket from the queue.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ticket detail (own overlay replacing panels for narrow screens) -->
+        <section id="tab-ticket" class="tabpanel hidden">
+          <div class="panel detail-panel" id="ticket-detail"></div>
+        </section>
+
+        <!-- Reports -->
+        <section id="tab-reports" class="tabpanel hidden">
+          <div class="panel">
+            <div class="panel-head"><h2>Reports</h2><button class="btn btn-ghost btn-sm" id="refresh-reports">Refresh</button></div>
+            <div id="reports-body" class="reports-body"></div>
+          </div>
+        </section>
+
+        <!-- Audit -->
+        <section id="tab-audit" class="tabpanel hidden">
+          <div class="panel">
+            <div class="panel-head"><h2>Audit trail <span class="muted">— event-driven, via the audit-sink function</span></h2><button class="btn btn-ghost btn-sm" id="refresh-audit">Refresh</button></div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>When</th><th>Event</th><th>Ticket</th><th>Actor</th><th>Summary</th></tr></thead>
+                <tbody id="audit-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Staff administration -->
+        <section id="tab-staff" class="tabpanel hidden">
+          <div class="panel">
+            <div class="panel-head"><h2>Staff</h2></div>
+            <p class="muted">Agents see and work the queue. Admins additionally manage the roster and can remove agents — but nobody can remove the last admin.</p>
+            <div class="staff-grid">
+              <div>
+                <h3>Administrators</h3>
+                <ul id="staff-admins" class="staff-list"></ul>
+              </div>
+              <div>
+                <h3>Agents</h3>
+                <ul id="staff-agents" class="staff-list"></ul>
+              </div>
+            </div>
+            <form id="staff-add-form" class="staff-add-form">
+              <input id="staff-add-email" type="email" required placeholder="colleague@example.com" />
+              <select id="staff-add-role">
+                <option value="agent">Agent</option>
+                <option value="admin">Administrator</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Add to staff</button>
+            </form>
+            <p id="staff-note" class="signin-note"></p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

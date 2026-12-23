@@ -1,0 +1,23 @@
+{
+  "name": "molnos-example-helpdesk",
+  "description": "A full helpdesk (multi-role, SLA tracking, attachments, reporting) running end-to-end on MolnOS.",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "validate": "molnos iac validate molnos.json",
+    "diff": "molnos iac diff molnos.json",
+    "sync": "npm run build && molnos iac apply molnos.json --prune",
+    "deploy": "npm run build && molnos iac apply molnos.json",
+    "destroy": "molnos context destroy helpdesk-demo --force",
+    "seed": "node scripts/seed.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "latest"
+  }
+}
