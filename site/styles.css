@@ -712,3 +712,14 @@ code { font-size: 0.85em; }
   /* Workload table: keep headers on one line */
   .table th { white-space: nowrap; }
 }
+
+/* ───────────────────────── Ticket staff controls ───────────────────────── */
+
+.sidebar-card > div { min-width: 0; }
+.sidebar-card .select-wrap { display: flex; width: 100%; }
+.sidebar-card select, .sidebar-card input[type='text'] {
+  width: 100%; min-width: 0;
+}
+.sidebar-card select {
+  text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+}
