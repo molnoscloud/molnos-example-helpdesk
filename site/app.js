@@ -581,6 +581,7 @@ async function renderTicketDetail(container, data, context = 'ticket') {
   const back = context === 'queue' ? '' : `<button class="btn btn-ghost btn-sm ticket-back" id="ticket-back" type="button">← ${canStaff ? 'Queue' : 'My requests'}</button>`;
   container.innerHTML = `
     ${back}
+    <div class="detail-scroll">
     <div class="ticket-head">
       <div class="ticket-head-row">
         <div>
@@ -599,34 +600,6 @@ async function renderTicketDetail(container, data, context = 'ticket') {
     </div>
     ${canStaff ? '<div class="customer-history" id="customer-history" hidden></div>' : ''}
     <div class="thread" id="thread"></div>
-    <form class="reply-box" id="reply-form">
-      <textarea id="reply-body" rows="3" required maxlength="5000" placeholder="${canStaff ? 'Reply to the customer, or flip to an internal note' : 'Add a comment…'}"></textarea>
-      <div class="reply-tools">
-        ${canStaff ? `
-          <label class="switch" title="Internal notes are only visible to staff">
-            <input type="checkbox" id="reply-internal" />
-            <span class="switch-track"></span>
-            Internal note
-          </label>
-          <div class="canned-picker">
-            <div class="select-wrap">
-              <select id="canned-select" aria-label="Insert canned response">
-                <option value="">Insert canned response…</option>
-                ${canned.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join('')}
-              </select>
-              <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </div>
-            <button type="button" class="btn btn-ghost btn-sm" id="manage-canned">Manage</button>
-          </div>` : ''}
-        <label class="attach-btn">
-          <input id="reply-attachments" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,text/csv,application/zip" hidden />
-          ${icon('paperclip')} Attach
-        </label>
-        <span id="reply-files" class="file-chips"></span>
-        <button type="submit" class="btn btn-primary" id="reply-submit"><span class="btn-label">${canStaff ? 'Send' : 'Comment'}</span></button>
-      </div>
-      <p id="reply-note" class="signin-note" role="status" style="padding:0 .15rem .35rem"></p>
-    </form>
     ${canStaff ? `
       <div class="sidebar-card">
         <div><label for="sb-status">Status</label>
@@ -657,7 +630,36 @@ async function renderTicketDetail(container, data, context = 'ticket') {
     <div class="timeline">
       <strong>Activity</strong>
       <ul>${activity.map((a) => `<li>${escapeHtml(a.summary)} <span class="muted">${fmtDate(a.createdAt)}, ${escapeHtml(a.actor)}</span></li>`).join('')}</ul>
-    </div>`;
+    </div>
+    </div>
+    <form class="reply-box" id="reply-form">
+      <textarea id="reply-body" rows="3" required maxlength="5000" placeholder="${canStaff ? 'Reply to the customer, or flip to an internal note' : 'Add a comment…'}"></textarea>
+      <div class="reply-tools">
+        ${canStaff ? `
+          <label class="switch" title="Internal notes are only visible to staff">
+            <input type="checkbox" id="reply-internal" />
+            <span class="switch-track"></span>
+            Internal note
+          </label>
+          <div class="canned-picker">
+            <div class="select-wrap">
+              <select id="canned-select" aria-label="Insert canned response">
+                <option value="">Insert canned response…</option>
+                ${canned.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join('')}
+              </select>
+              <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="manage-canned">Manage</button>
+          </div>` : ''}
+        <label class="attach-btn">
+          <input id="reply-attachments" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,text/csv,application/zip" hidden />
+          ${icon('paperclip')} Attach
+        </label>
+        <span id="reply-files" class="file-chips"></span>
+        <button type="submit" class="btn btn-primary" id="reply-submit"><span class="btn-label">${canStaff ? 'Send' : 'Comment'}</span></button>
+      </div>
+      <p id="reply-note" class="signin-note" role="status" style="padding:0 .15rem .35rem"></p>
+    </form>`;
 
   $('#ticket-back', container)?.addEventListener('click', () => switchTab(canStaff ? 'console' : 'my'));
 
