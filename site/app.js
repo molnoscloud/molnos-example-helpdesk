@@ -1060,7 +1060,7 @@ async function loadAudit() {
     const data = await api.run('listAudit');
     const rows = data.audit ?? [];
     body.innerHTML = rows.length
-      ? rows.map((a) => `<tr><td style="white-space:nowrap">${fmtDate(a.at)}</td><td>${eventPill(a.event)}</td><td>${a.number ? '#' + escapeHtml(String(a.number)) : '—'}</td><td>${escapeHtml(a.actor ?? '—')}</td><td>${escapeHtml(a.summary ?? '')}</td></tr>`).join('')
+      ? rows.map((a) => `<tr><td class="audit-when">${fmtDate(a.at)}</td><td>${eventPill(a.event)}</td><td>${a.number ? '#' + escapeHtml(String(a.number)) : '—'}</td><td>${escapeHtml(a.actor ?? '—')}</td><td>${escapeHtml(a.summary ?? '')}</td></tr>`).join('')
       : '<tr><td colspan="5" class="muted" style="text-align:center;padding:2rem">No events yet — create a ticket and watch this fill up.</td></tr>';
   } catch (error) {
     body.innerHTML = `<tr><td colspan="5">${escapeHtml(error.message)}</td></tr>`;
