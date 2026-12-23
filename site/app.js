@@ -629,7 +629,10 @@ async function renderTicketDetail(container, data) {
           <div class="select-wrap"><select id="sb-priority">${['low','normal','high','urgent'].map((p) => `<option value="${p}" ${p === ticket.priority ? 'selected' : ''}>${p}</option>`).join('')}</select><svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
         </div>
         <div class="sb-tags-cell"><label for="sb-tags">Tags</label>
-          <input id="sb-tags" type="text" value="${escapeHtml((ticket.tags ?? []).join(', '))}" maxlength="200" placeholder="printer, floor-2" />
+          <div class="tags-field" id="sb-tags-field" role="group" aria-label="Tags">
+            <div class="tags-chips" id="sb-tags-chips"></div>
+            <input id="sb-tags" type="text" maxlength="48" placeholder="add tag…" autocomplete="off" spellcheck="false" aria-label="Add a tag" />
+          </div>
         </div>
         <div class="sb-apply-cell"><button class="btn btn-primary" id="sb-apply">Apply changes</button></div>
       </div>` : canRequesterClose ? `
@@ -735,6 +738,67 @@ async function renderTicketDetail(container, data) {
     }
   });
 
+  // Tags editor — Enter/comma commits, × removes, Backspace pops
+  const tagsField = $('#sb-tags-field', container);
+  if (tagsField) {
+    const chipsHost = $('#sb-tags-chips', container);
+    const input = $('#sb-tags', container);
+    const tags = [...new Set((ticket.tags ?? []).map((t) => String(t).trim()).filter(Boolean))];
+    const normalize = (v) => v.trim().replace(/^#+/, '').replace(/\s+/g, ' ').replace(/,+$/, '').slice(0, 40);
+    const render = () => {
+      chipsHost.innerHTML = tags
+        .map((t) => `<span class="tag-chip">${escapeHtml(t)}<button type="button" class="tag-chip-x" data-tag="${escapeHtml(t)}" aria-label="Remove tag ${escapeHtml(t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></span>`)
+        .join('');
+      input.placeholder = tags.length ? '' : 'add tag…';
+    };
+    const addTag = (raw) => {
+      const t = normalize(raw);
+      if (!t) return false;
+      if (tags.some((x) => x.toLowerCase() === t.toLowerCase())) return false;
+      if (tags.length >= 10) { toast('Ten tags max', 'error'); return false; }
+      tags.push(t);
+      render();
+      return true;
+    };
+    const commitInput = () => {
+      const raw = input.value;
+      if (!raw.trim()) { input.value = ''; return; }
+      for (const part of raw.split(',')) addTag(part);
+      input.value = '';
+    };
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        commitInput();
+        return;
+      }
+      if (e.key === 'Tab' && input.value.trim()) {
+        e.preventDefault();
+        commitInput();
+        return;
+      }
+      if (e.key === 'Backspace' && !input.value && tags.length) {
+        e.preventDefault();
+        tags.pop();
+        render();
+      }
+    });
+    input.addEventListener('input', () => { if (input.value.includes(',')) commitInput(); });
+    input.addEventListener('blur', commitInput);
+    chipsHost.addEventListener('mousedown', (e) => {
+      const btn = e.target.closest('.tag-chip-x');
+      if (!btn) return;
+      e.preventDefault(); // keep focus in the input
+      const idx = tags.indexOf(btn.dataset.tag);
+      if (idx >= 0) { tags.splice(idx, 1); render(); }
+    });
+    tagsField.addEventListener('click', (e) => {
+      if (!e.target.closest('.tag-chip-x')) input.focus();
+    });
+    tagsField.getTags = () => { commitInput(); return [...tags]; };
+    render();
+  }
+
   // Staff sidebar apply
   const sbApply = $('#sb-apply', container);
   if (sbApply) {
@@ -747,7 +811,7 @@ async function renderTicketDetail(container, data) {
           status: $('#sb-status', container).value,
           assignee: assigneeRaw === '' ? null : assigneeRaw,
           priority: $('#sb-priority', container).value,
-          tags: $('#sb-tags', container).value.split(',').map((t) => t.trim()).filter(Boolean)
+          tags: tagsField?.getTags ? tagsField.getTags() : String($('#sb-tags', container).value).split(',').map((t) => t.trim()).filter(Boolean)
         });
         toast('Ticket updated', 'success');
         await openTicket(ticket.id, 'queue');

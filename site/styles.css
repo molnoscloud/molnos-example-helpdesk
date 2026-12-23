@@ -730,3 +730,32 @@ code { font-size: 0.85em; }
   .sb-tags-cell, .sb-apply-cell { grid-column: 1 / -1; }
   .sb-apply-cell { justify-self: end; }
 }
+
+/* ───────────────────────── Tags field (staff) ───────────────────────── */
+
+.tags-field {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  padding: 0.24rem 0.3rem; background: var(--panel); cursor: text;
+  transition: border-color 0.15s;
+}
+.tags-field:focus-within { border-color: #000; }
+.tags-chips { display: contents; }
+.tag-chip {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  background: #f0f0f0; border-radius: 999px; padding: 0.1rem 0.18rem 0.1rem 0.55rem;
+  font-size: 0.76rem; font-weight: 550; color: var(--ink-soft);
+}
+.tag-chip-x {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; border: 0; border-radius: 999px; background: transparent;
+  color: var(--muted); cursor: pointer; padding: 0;
+}
+.tag-chip-x:hover { background: #dcdcdc; color: #000; }
+.tag-chip-x svg { width: 11px; height: 11px; }
+.tags-field input {
+  border: 0; box-shadow: none; padding: 0.16rem 0.2rem; min-width: 5rem; flex: 1 1 auto;
+  font-size: 0.875rem; background: transparent; border-radius: 4px;
+}
+.tags-field input:focus { box-shadow: none; outline: none; border: 0; }
+@media (max-width: 600px) { .tags-field input { font-size: 16px; } }
