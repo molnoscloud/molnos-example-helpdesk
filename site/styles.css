@@ -546,10 +546,6 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .palette-item-icon svg { width: 15px; height: 15px; }
 .palette-item small { margin-left: auto; color: var(--faint); font-size: 0.72rem; }
 .palette-empty { text-align: center; color: var(--faint); padding: 1.5rem; font-size: 0.85rem; }
-.palette-foot {
-  display: flex; gap: 1.1rem; padding: 0.55rem 0.9rem; border-top: 1px solid var(--line);
-  color: var(--faint); font-size: 0.7rem; background: var(--panel-soft); flex-wrap: wrap;
-}
 
 /* ───────────────────────── Toasts ───────────────────────── */
 

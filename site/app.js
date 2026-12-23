@@ -351,7 +351,7 @@ function ticketItem(ticket, onSelect) {
   li.innerHTML = `
     <span class="ticket-num">#${escapeHtml(String(ticket.number))}</span>
     <span class="ticket-subject">${escapeHtml(ticket.subject)}</span>
-    <span class="ticket-meta">${avatar(ticket.requester, 'avatar avatar-xs')}<span>${shortEmail(ticket.requester)}</span><span aria-hidden="true">·</span><span>updated ${fmtAge(ticket.updatedAt)}</span><span aria-hidden="true">·</span><span>${ticket.replyCount ?? 0} repl${ticket.replyCount === 1 ? 'y' : 'ies'}</span></span>
+    <span class="ticket-meta">${avatar(ticket.requester, 'avatar avatar-xs')}<span>${shortEmail(ticket.requester)}</span><span>updated ${fmtAge(ticket.updatedAt)}</span><span>${ticket.replyCount ?? 0} repl${ticket.replyCount === 1 ? 'y' : 'ies'}</span></span>
     <span class="ticket-side">
       <span class="badge ${escapeHtml(ticket.status)}">${escapeHtml(ticket.status)}</span>
       <span class="priority ${escapeHtml(ticket.priority)}">${escapeHtml(ticket.priority)}</span>
@@ -574,7 +574,7 @@ async function renderTicketDetail(container, data, context = 'ticket') {
             ${ticket.assignee ? `<span class="muted">assigned to <strong>${shortEmail(ticket.assignee)}</strong></span>` : '<span class="muted">unassigned</span>'}
           </div>
           <h1>${escapeHtml(ticket.subject)}</h1>
-          <div class="muted" style="display:flex;align-items:center;gap:.45rem">${avatar(ticket.requester, 'avatar avatar-xs')} opened by ${escapeHtml(ticket.requester)} · ${fmtDateLong(ticket.createdAt)}</div>
+          <div class="muted" style="display:flex;align-items:center;gap:.45rem">${avatar(ticket.requester, 'avatar avatar-xs')} opened by ${escapeHtml(ticket.requester)}, ${fmtDateLong(ticket.createdAt)}</div>
           ${ticket.tags?.length ? `<div class="muted" style="margin-top:.3rem">Tags: ${ticket.tags.map(escapeHtml).join(', ')}</div>` : ''}
         </div>
       </div>
@@ -604,7 +604,6 @@ async function renderTicketDetail(container, data, context = 'ticket') {
           ${icon('paperclip')} Attach
         </label>
         <span id="reply-files" class="file-chips"></span>
-        <span class="muted" style="font-size:.72rem;margin-left:auto">⏎ send · ⇧⏎ newline</span>
         <button type="submit" class="btn btn-primary" id="reply-submit"><span class="btn-label">${canStaff ? 'Send' : 'Comment'}</span></button>
       </div>
       <p id="reply-note" class="signin-note" role="status" style="padding:0 .15rem .35rem"></p>
@@ -638,7 +637,7 @@ async function renderTicketDetail(container, data, context = 'ticket') {
       </div>` : ''}
     <div class="timeline">
       <strong>Activity</strong>
-      <ul>${activity.map((a) => `<li>${escapeHtml(a.summary)} <span class="muted">· ${fmtDate(a.createdAt)} · ${escapeHtml(a.actor)}</span></li>`).join('')}</ul>
+      <ul>${activity.map((a) => `<li>${escapeHtml(a.summary)} <span class="muted">${fmtDate(a.createdAt)}, ${escapeHtml(a.actor)}</span></li>`).join('')}</ul>
     </div>`;
 
   $('#ticket-back', container)?.addEventListener('click', () => switchTab(canStaff ? 'console' : 'my'));
