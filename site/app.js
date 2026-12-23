@@ -421,7 +421,7 @@ async function loadMyTickets() {
       list,
       data.tickets ?? [],
       (id) => openTicket(id),
-      `<div class="empty-illustration">${icon('inbox')}</div><strong>No requests yet</strong><br/><span class="muted">File your first one — it usually takes under a minute.</span>`
+      `<div class="empty-illustration">${icon('inbox')}</div><strong>No requests yet</strong><br/><span class="muted">Describe the problem — an agent will pick it up.</span>`
     );
   } catch (error) {
     list.innerHTML = `<li class="empty-state">Failed to load: ${escapeHtml(error.message)}</li>`;
@@ -468,8 +468,8 @@ async function loadQueue() {
       data.tickets ?? [],
       (id) => openTicket(id, 'queue'),
       state.queue.status || state.queue.q || state.queue.priority || state.queue.assignee
-        ? `<div class="empty-illustration">${icon('check')}</div><strong>Nothing matches</strong><br/><span class="muted">Loosen a filter or clear the search.</span>`
-        : `<div class="empty-illustration">${icon('check')}</div><strong>All clear</strong><br/><span class="muted">Every ticket is handled. Enjoy the quiet.</span>`
+        ? `<div class="empty-illustration">${icon('check')}</div><strong>Nothing matches</strong><br/><span class="muted">Clear a filter or shorten the search.</span>`
+        : `<div class="empty-illustration">${icon('check')}</div><strong>Queue clear</strong><br/><span class="muted">Nothing waiting. Go do something else.</span>`
     );
     refreshCounts();
   } catch (error) {

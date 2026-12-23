@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>MolnOS Helpdesk — serious support software, minus the SaaS bill</title>
+    <title>MolnOS Helpdesk — the self-hosted helpdesk</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Cpath d='M28 60V40l22 15 22-15v20' stroke='%23f59e0b' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -21,30 +21,28 @@
                 <div class="brand-sub">by MolnOS</div>
               </div>
             </div>
-            <h1 class="hero-title">Serious support software,<br />minus the SaaS bill.</h1>
-            <p class="hero-copy">A complete helpdesk — SLA tracking, canned responses, internal notes, attachments, and an event-driven audit trail — running entirely on your own MolnOS instance. No third parties, no per-seat pricing, no data leaving your hardware.</p>
+            <h1 class="hero-title">A real helpdesk,<br />minus the subscription.</h1>
+            <p class="hero-copy">Ticketing, SLA tracking, canned responses, and a full audit trail — one static site and a set of functions on your own MolnOS instance. No per-seat fees. No third parties.</p>
             <ul class="hero-points">
               <li>
                 <span class="hero-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
-                <span><strong>Your data never leaves</strong><br />AES-256 encryption at rest, your instance, your keys.</span>
+                <span><strong>Private by construction</strong><br />AES-256 encryption at rest. Your database, your keys, your hardware.</span>
               </li>
               <li>
                 <span class="hero-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-                <span><strong>Real workflow, real metrics</strong><br />Open → pending → resolved → closed, with SLA attainment on every ticket.</span>
+                <span><strong>Real workflow</strong><br />Open, pending, resolved, closed — SLA attainment measured on every ticket.</span>
               </li>
               <li>
                 <span class="hero-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-                <span><strong>Requesters, agents, admins</strong><br />One instance, your whole team, every permission enforced server-side.</span>
+                <span><strong>Three roles, enforced</strong><br />Requesters, agents, and admins. Permissions checked server-side, every call.</span>
               </li>
             </ul>
-            <div class="hero-foot">
-              <span class="pill-dot"></span> Self-hosted on MolnOS&nbsp;2.x
-            </div>
+            <div class="hero-foot">Self-hosted · No external services · Your hardware, your keys</div>
           </div>
           <div class="signin-panel">
             <div class="signin-panel-inner">
               <h2>Sign in</h2>
-              <p class="muted">Use the work email your admin created for you. We’ll email you a one-time link — no password to remember.</p>
+              <p class="muted">Enter the work email your admin gave you. One-time link, no password.</p>
               <form id="signin-form">
                 <label for="signin-email">Work email</label>
                 <input id="signin-email" type="email" required autocomplete="email" placeholder="you@example.com" />
@@ -53,7 +51,7 @@
                 </button>
               </form>
               <p id="signin-note" class="signin-note" role="status"></p>
-              <p class="fineprint">Access is limited to users of this MolnOS instance — ask your admin for an account. No self-signup, ever.</p>
+              <p class="fineprint">Access is limited to users of this MolnOS instance — no self-signup. Ask your admin.</p>
             </div>
           </div>
         </div>
@@ -71,8 +69,8 @@
               <div class="brand-sub">First-run setup</div>
             </div>
           </div>
-          <h2>This helpdesk has no administrator yet</h2>
-          <p class="muted">The first person to claim the install becomes its administrator. They can then promote agents and other admins, and nobody else can ever cut ahead of the queue.</p>
+          <h2>This install needs its first admin</h2>
+          <p class="muted">The first person to claim it becomes the administrator. You’ll manage the staff roster from then on — add agents, promote admins, remove people.</p>
           <button class="btn btn-primary btn-block btn-lg" id="claim-admin-btn">Claim administrator seat</button>
           <p id="claim-note" class="signin-note" role="status"></p>
           <button class="btn btn-ghost btn-block" id="claim-signout">Sign out instead</button>
@@ -135,7 +133,6 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
             </button>
           </div>
-          <div class="powered">Powered by MolnOS&nbsp;2.x · AES-256 at rest</div>
         </div>
       </aside>
 
@@ -234,7 +231,7 @@
               <div class="panel detail-panel" id="queue-detail">
                 <div class="empty-detail">
                   <div class="empty-illustration">
-                    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="6" y="14" width="52" height="36" rx="6" stroke="#cbd5e1" stroke-width="2.5"/><path d="M6 26h52" stroke="#cbd5e1" stroke-width="2.5"/><circle cx="15" cy="20.5" r="1.6" fill="#f59e0b"/><circle cx="22" cy="20.5" r="1.6" fill="#e2e8f0"/><circle cx="29" cy="20.5" r="1.6" fill="#e2e8f0"/><path d="M16 39h24M16 33h14" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round"/></svg>
+                    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M14 8h36a4 4 0 0 1 4 4v40l-11-6H14a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" stroke="#d4d4d0" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 24h24M20 33h16" stroke="#e4e4e0" stroke-width="2.5" stroke-linecap="round"/></svg>
                   </div>
                   <h3>Pick a ticket from the queue</h3>
                   <p class="muted">or press <kbd>⌘K</kbd> and type a ticket number.</p>
