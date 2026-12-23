@@ -288,17 +288,6 @@ textarea { resize: vertical; min-height: 4.5rem; }
 
 .main { min-width: 0; display: flex; flex-direction: column; }
 
-.pagehead {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: 0.7rem 1.5rem; border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px);
-  position: sticky; top: 0; z-index: 20;
-}
-.crumb { display: flex; align-items: center; gap: 0.5rem; font-size: var(--fs-sm); color: var(--muted); }
-.crumb-sep { color: var(--faint); }
-#crumb-current { color: var(--ink); font-weight: 650; }
-.pagehead-actions { display: flex; align-items: center; gap: 0.5rem; }
-.pagehead-actions .btn svg { width: 14px; height: 14px; }
 
 .content { max-width: var(--content-max); margin: 0 auto; padding: 1.4rem 1.5rem 3rem; width: 100%; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 
@@ -631,14 +620,13 @@ textarea { resize: vertical; min-height: 4.5rem; }
   .sidebar {
     position: static; height: auto; flex-direction: row; align-items: center;
     overflow-x: auto; padding: 0.5rem 0.65rem; gap: 0.35rem;
+    border-right: 0; border-bottom: 1px solid var(--line);
   }
   .sidebar-nav { flex-direction: row; overflow-x: auto; gap: 0.25rem; align-items: center; }
   .sidebar-foot { display: none; }
   .palette-trigger { display: none; }
   .nav-item { white-space: nowrap; }
   .nav-item svg { width: 16px; height: 16px; }
-  .pagehead-actions #refresh-contextual { display: none; }
-  .crumb .crumb-sep { display: none; }
 }
 
 /* ───────────────────────── Addendum: v2 components ───────────────────────── */
@@ -653,7 +641,6 @@ code { font-size: 0.85em; }
 @media (max-width: 600px) {
   .form-row .btn-primary { width: 100%; justify-content: center; }
   .content { padding: 0.55rem .8rem 2rem; }
-  .pagehead { padding: .55rem .8rem; }
   /* Ticket rows: number+subject on line 1, pills inline on line 2 */
   .ticket-side { grid-column: 2 / -1; grid-row: auto; flex-direction: row; align-items: center; justify-content: flex-start; }
   /* Audit table: drop redundant TICKET and ACTOR columns (summary carries both) */
@@ -662,7 +649,7 @@ code { font-size: 0.85em; }
   .audit-when { white-space: normal; }
 }
 
-/* ───────────────────────── Addendum: modals & crumb ───────────────────────── */
+/* ───────────────────────── Addendum: modals ───────────────────────── */
 
 .modal-backdrop { position: fixed; inset: 0; z-index: 65; display: grid; place-items: center; padding: 7vh 1rem 1rem; }
 .modal-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); animation: fadeIn 0.18s var(--ease); }
@@ -682,14 +669,6 @@ code { font-size: 0.85em; }
 .icon-btn-light { color: var(--muted); }
 .icon-btn-light:hover { background: var(--n-150); color: var(--ink); }
 .canned-compose { display: grid; gap: 0.5rem; border-top: 1px solid var(--line); margin: 0.85rem -1.1rem -1rem; padding: 0.85rem 1.1rem 1rem; }
-
-.crumb-link {
-  background: transparent; border: 0; padding: 0.1rem 0.25rem; margin: -0.1rem -0.25rem;
-  border-radius: 6px; color: var(--ink-soft); font-weight: 700; font-size: var(--fs-sm); cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-.crumb-link:hover { background: var(--panel-soft); color: var(--ink); }
-.crumb-current { color: var(--ink); font-weight: 650; font-size: var(--fs-sm); }
 
 @media (max-width: 600px) {
   .modal-backdrop { padding: 0; align-items: end; place-items: end stretch; }
@@ -794,12 +773,8 @@ code { font-size: 0.85em; }
 .ticket-back:hover { border-color: var(--ink); color: var(--ink); }
 @media (max-width: 600px) { .ticket-back { margin-left: 0.8rem; margin-top: 0.65rem; } }
 
-/* Pagehead aligns with the centered content column, not the viewport edge */
+/* Content aligns with the centered column, not the viewport edge */
 .content { max-width: var(--content-max); }
-.pagehead {
-  padding-left: max(1.5rem, calc((100% - var(--content-max)) / 2 + 1.5rem));
-  padding-right: max(1.5rem, calc((100% - var(--content-max)) / 2 + 1.5rem));
-}
 
 
 /* ───────────────────────── Full-bleed divider lines ───────────────────────── */
@@ -900,9 +875,6 @@ html, body { overflow-x: clip; }
 }
 
 @media (max-width: 600px) {
-  /* Very small screens: drop the redundant "Helpdesk /" crumb prefix */
-  .crumb-link, .crumb-sep { display: none; }
-  .crumb-current { font-size: var(--fs-base); }
   /* Panel heads wrap cleanly instead of clipping buttons at the edge */
   .panel-head { flex-wrap: wrap; row-gap: 0.5rem; }
   .panel-head > div { flex-wrap: wrap; }

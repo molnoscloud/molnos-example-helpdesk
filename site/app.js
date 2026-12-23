@@ -274,23 +274,12 @@ function showView(id) {
 }
 
 const TABS = ['my', 'console', 'reports', 'audit', 'staff', 'ticket'];
-const CRUMBS = {
-  my: 'My requests',
-  console: 'Queue',
-  reports: 'Reports',
-  audit: 'Audit',
-  staff: 'Staff',
-  ticket: 'Ticket'
-};
-
 function switchTab(name) {
   for (const t of TABS) {
     const panel = $(`#tab-${t}`);
     if (panel) panel.classList.toggle('hidden', t !== name);
   }
   $$('.tab').forEach((el) => el.classList.toggle('active', el.dataset.tab === name));
-  const crumb = $('#crumb-current');
-  if (crumb) crumb.textContent = CRUMBS[name] ?? 'Helpdesk';
   state.tab = name;
   if (name === 'my') loadMyTickets();
   else if (name === 'console') loadQueue();
@@ -1333,11 +1322,9 @@ $('#tabs').addEventListener('click', (e) => {
 $('#signout').addEventListener('click', () => api.logout());
 $('#signout-mobile').addEventListener('click', () => api.logout());
 $('#claim-signout').addEventListener('click', () => api.logout());
-$('#refresh-contextual').addEventListener('click', () => LOADED[state.tab]?.());
-$('#quick-new').addEventListener('click', () => openModal('modal-new-ticket'));
+$('#refresh-queue').addEventListener('click', loadQueue);
 $('#my-new-request').addEventListener('click', () => openModal('modal-new-ticket'));
 $('#open-staff-add').addEventListener('click', () => openModal('modal-staff-add'));
-$('#crumb-home').addEventListener('click', () => switchTab(api.isStaff ? 'console' : 'my'));
 
 // Delegation for dynamically rendered "New request" buttons (empty states)
 document.addEventListener('click', (e) => {

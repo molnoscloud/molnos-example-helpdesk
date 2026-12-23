@@ -114,24 +114,6 @@
       </aside>
 
       <div class="main">
-        <header class="pagehead">
-          <div class="crumb">
-            <button class="crumb-link" id="crumb-home" type="button">Helpdesk</button>
-            <span class="crumb-sep" aria-hidden="true">/</span>
-            <span id="crumb-current" class="crumb-current">My requests</span>
-          </div>
-          <div class="pagehead-actions">
-            <button class="btn btn-ghost btn-sm" id="refresh-contextual" title="Refresh this view">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-              Refresh
-            </button>
-            <button class="btn btn-primary btn-sm" id="quick-new">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              New ticket
-            </button>
-          </div>
-        </header>
-
         <main class="content">
           <!-- My requests -->
           <section id="tab-my" class="tabpanel">
@@ -154,7 +136,7 @@
           <section id="tab-console" class="tabpanel hidden">
             <div class="console-layout">
               <div class="panel queue-panel">
-                <div class="panel-head panel-head-sticky"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>Queue</h2></div>
+                <div class="panel-head panel-head-sticky"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>Queue</h2><button class="btn btn-ghost btn-sm" id="refresh-queue">Refresh</button></div>
                 <div class="filters">
                   <div class="chip-row" id="status-chips">
                     <button class="chip active" data-status="">All <span class="chip-count" id="count-all"></span></button>
