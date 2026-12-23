@@ -15,7 +15,9 @@
     "sync": "npm run build && molnos iac apply molnos.json --prune",
     "deploy": "npm run build && molnos iac apply molnos.json",
     "destroy": "molnos context destroy helpdesk-demo --force",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "lint": "node scripts/lint.mjs",
+    "test": "node --test tests/"
   },
   "devDependencies": {
     "esbuild": "latest"
