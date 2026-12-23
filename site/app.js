@@ -602,6 +602,7 @@ async function renderTicketDetail(container, data, context = 'ticket') {
       </div>
     </div>
     ${canStaff ? '<div class="customer-history" id="customer-history" hidden></div>' : ''}
+    <div class="eyebrow thread-heading">Customer Communications</div>
     <div class="thread" id="thread"></div>
     ${canStaff ? `
       <div class="sidebar-card">
@@ -631,7 +632,7 @@ async function renderTicketDetail(container, data, context = 'ticket') {
         <div><button class="btn btn-ghost" id="requester-close">Close ticket</button></div>
       </div>` : ''}
     <div class="timeline">
-      <strong>Activity</strong>
+      <strong class="eyebrow">Activity</strong>
       <ul>${activity.map((a) => `<li>${escapeHtml(a.summary)} <span class="muted">${fmtDate(a.createdAt)}, ${escapeHtml(a.actor)}</span></li>`).join('')}</ul>
     </div>
     </div>
@@ -676,7 +677,7 @@ async function renderTicketDetail(container, data, context = 'ticket') {
       .then((data) => {
         const others = (data.tickets ?? []).filter((t) => t.id !== ticket.id).slice(0, 5);
         if (!others.length) return;
-        historyHost.innerHTML = `<strong>Customer history (${others.length})</strong><ul>${others
+        historyHost.innerHTML = `<strong class="eyebrow">Customer history (${others.length})</strong><ul>${others
           .map(
             (t) => `<li><button type="button" data-open="${escapeHtml(String(t.id))}"><span class="ticket-num">#${escapeHtml(String(t.number))}</span><span class="customer-history-subject">${escapeHtml(t.subject)}</span><span class="badge ${escapeHtml(t.status)}">${escapeHtml(t.status)}</span></button></li>`
           )
