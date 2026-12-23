@@ -355,7 +355,10 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .chip-count { font-size: 0.68rem; color: var(--faint); font-variant-numeric: tabular-nums; }
 .chip.active .chip-count { color: rgba(255, 255, 255, 0.65); }
 
-.filter-row { display: flex; gap: 0.5rem; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.filter-row .search-wrap { flex: 1 1 100%; }
+.filter-row .select-wrap { flex: 1 1 calc(50% - 0.25rem); }
+.filter-row .select-wrap select { width: 100%; }
 
 .ticket-list.dense .ticket-subject { font-size: 0.84rem; }
 
