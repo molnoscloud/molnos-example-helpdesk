@@ -460,7 +460,13 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .sidebar-card label { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 800; display: block; margin-bottom: 0.25rem; }
 
 .timeline { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 0.85rem; font-size: var(--fs-sm); margin: 1rem calc(-1 * var(--bleed)) 0; padding: 0.85rem var(--bleed) 0; }
-.timeline strong { display: block; font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.45rem; font-weight: 800; }
+.activity-toggle { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; background: transparent; border: 0; padding: 0.1rem 0; cursor: pointer; color: inherit; text-align: left; }
+.activity-chevron { width: 15px; height: 15px; color: var(--faint); transition: transform 0.2s var(--ease), color 0.15s; flex: 0 0 auto; }
+.activity-toggle:hover .activity-chevron { color: var(--ink); }
+.activity-toggle[aria-expanded='true'] .activity-chevron { transform: rotate(180deg); }
+.activity-body[hidden] { display: none; }
+.activity-body ul { margin-top: 0.45rem; }
+.activity-empty { margin: 0.35rem 0 0; font-size: var(--fs-sm); }
 .timeline ul { margin: 0; padding: 0; list-style: none; position: relative; display: grid; gap: 0.35rem; }
 .timeline li { position: relative; padding-left: 0.9rem; color: var(--muted); }
 .timeline li::before {

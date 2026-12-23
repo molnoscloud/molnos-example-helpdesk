@@ -622,8 +622,15 @@ async function renderTicketDetail(container, data, context = 'ticket') {
         <div><button class="btn btn-ghost" id="requester-close">Close ticket</button></div>
       </div>` : ''}
     <div class="timeline">
-      <strong class="eyebrow">Activity</strong>
-      <ul>${activity.map((a) => `<li>${escapeHtml(a.summary)} <span class="muted">${fmtDate(a.createdAt)}, ${escapeHtml(a.actor)}</span></li>`).join('')}</ul>
+      <button class="activity-toggle" id="activity-toggle" type="button" aria-expanded="false" aria-controls="activity-body">
+        <span class="eyebrow">Activity</span>
+        <svg class="activity-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="activity-body" id="activity-body" hidden>
+        ${activity.length
+          ? `<ul>${activity.map((a) => `<li>${escapeHtml(a.summary)} <span class="muted">${fmtDate(a.createdAt)}, ${escapeHtml(a.actor)}</span></li>`).join('')}</ul>`
+          : '<p class="muted activity-empty">No activity yet</p>'}
+      </div>
     </div>
     </div>
     <form class="reply-box" id="reply-form">
@@ -658,6 +665,13 @@ async function renderTicketDetail(container, data, context = 'ticket') {
     </form>`;
 
   $('#ticket-back', container)?.addEventListener('click', () => switchTab(canStaff ? 'console' : 'my'));
+  const activityToggle = $('#activity-toggle', container);
+  activityToggle?.addEventListener('click', () => {
+    const open = activityToggle.getAttribute('aria-expanded') === 'true';
+    activityToggle.setAttribute('aria-expanded', String(!open));
+    const body = $('#activity-body', container);
+    if (body) body.hidden = open;
+  });
 
   // Customer history — who is this person and how often do they write?
   const historyHost = $('#customer-history', container);
