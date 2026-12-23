@@ -5,12 +5,12 @@
 
 :root {
   /* Neutral ramp */
-  --n-0: var(--n-0);
-  --n-50: var(--n-50);
-  --n-100: var(--n-100);
-  --n-150: var(--n-150);
-  --n-200: var(--n-200);
-  --ink: var(--ink);
+  --n-0: #ffffff;
+  --n-50: #fafafa;
+  --n-100: #f5f5f5;
+  --n-150: #f0f0f0;
+  --n-200: #e0e0e0;
+  --ink: #000;
   --ink-soft: #1f1f1f;
   --muted: #666;
   --faint: #a3a3a3;

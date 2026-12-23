@@ -1311,7 +1311,7 @@ document.addEventListener('keydown', (e) => {
     gPending = false;
     return;
   }
-  if (e.key === 'c') {
+  if (e.key === 'c' && !mod) {
     e.preventDefault();
     openModal('modal-new-ticket');
     return;
