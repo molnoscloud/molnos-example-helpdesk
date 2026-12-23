@@ -335,7 +335,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .ticket-item:hover { background: var(--n-50); }
 .ticket-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ink); border-radius: 4px; }
 
-.ticket-num { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--faint); align-self: center; font-size: var(--fs-sm); }
+.ticket-num { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--faint); align-self: baseline; font-size: var(--fs-sm); }
 .ticket-subject { font-weight: 650; grid-column: 2; color: var(--ink); letter-spacing: -0.005em; }
 .ticket-meta { grid-column: 2; color: var(--muted); font-size: var(--fs-xs); display: flex; align-items: center; gap: 0.4rem; }
 .ticket-side { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; justify-content: center; }
