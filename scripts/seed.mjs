@@ -14,8 +14,8 @@ const ADMIN = process.env.ADMIN ?? 'helpdesk@example.com';
 const CALLBACK = `${BASE}/sites/projects/helpdesk-site/auth-callback.html`;
 const APP_ID = 'helpdsk1';
 
-if (!SINK) {
-  console.error('Set SMTP_SINK_LOG to the SMTP sink log file (it captures magic links).');
+if (!SINK && !process.env.SAM_TOKEN && !process.env.ADMIN_TOKEN) {
+  console.error('Set SMTP_SINK_LOG (magic links) or SAM_TOKEN/ADMIN_TOKEN to inject sessions directly.');
   process.exit(1);
 }
 
@@ -25,6 +25,8 @@ const qpDecode = (s) =>
     .replace(/=([0-9A-Fa-f]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
 
 async function login(email) {
+  const direct = email === REQUESTER ? process.env.SAM_TOKEN : email === ADMIN ? process.env.ADMIN_TOKEN : null;
+  if (direct) return direct;
   const before = readFileSync(SINK, 'utf8').length;
   await fetch(`${BASE}/auth/login`, {
     method: 'POST',
@@ -116,6 +118,9 @@ const run = async () => {
   console.log(`\nCreated ${created.length} tickets.`);
 
   // Admin works the oldest half: assign to self, reply, resolve/close.
+  // The first ticket (#1001, the VPN showcase) is never resolved or closed —
+  // the docs and screenshots lean on it staying pending.
+  const showcaseId = created[0].id;
   const workable = created.slice(0, 22);
   for (const ticket of workable) {
     await call(admin, 'htdupdtk', { ticketId: ticket.id, assignee: 'me', status: 'pending' });
@@ -126,13 +131,14 @@ const run = async () => {
   }
   console.log(`Assigned + replied to ${workable.length} tickets.`);
 
-  const resolve = workable.slice(0, 14);
+  const resolvable = workable.filter((ticket) => ticket.id !== showcaseId);
+  const resolve = resolvable.slice(0, 14);
   for (const ticket of resolve) {
     await call(admin, 'htdupdtk', { ticketId: ticket.id, status: 'resolved' });
   }
   console.log(`Resolved ${resolve.length}.`);
 
-  const close = workable.slice(0, 6);
+  const close = resolvable.slice(0, 6);
   for (const ticket of close) {
     await call(admin, 'htdupdtk', { ticketId: ticket.id, status: 'closed' });
   }

@@ -51,6 +51,20 @@ const signInWith = async (page, email) => {
   await page.waitForSelector('#view-app:not(.hidden)', { timeout: 8000 });
 };
 
+const freshTokenFor = async (email) => {
+  if (email.startsWith('sam@') && process.env.SAM_TOKEN) return process.env.SAM_TOKEN;
+  if (!email.startsWith('sam@') && process.env.ADMIN_TOKEN) return process.env.ADMIN_TOKEN;
+  await fetch(`${BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, redirectUrl: `${SITE}/auth-callback.html`, applicationId: 'helpdsk1' })
+  });
+  await new Promise((resolve) => setTimeout(resolve, 1200));
+  return latestTokenFor(email);
+};
+
+const CANARY = `CANARY-INTERNAL-NOTE-${Date.now()}`;
+
 const shot = async (page, name) => page.screenshot({ path: `${SHOTS}${name}.png`, fullPage: true });
 
 const browser = await chromium.launch();
@@ -117,6 +131,51 @@ await step('admin: open #1002 and reply as agent', async () => {
   await adm.click('#reply-submit');
   await adm.waitForSelector('.bubble.agent', { timeout: 8000 });
   await shot(adm, 'admin-ticket-detail');
+});
+
+await step('admin: posts a staff-only internal note', async () => {
+  // The composer is re-created by the re-render that follows a submit.
+  // Wait for the new (empty, enabled) composer so clicks and fills land on
+  // the live node, not a detached one.
+  await adm.waitForFunction(() => {
+    const body = document.querySelector('#reply-body');
+    const submit = document.querySelector('#reply-submit');
+    return body && submit && !submit.disabled && body.value === '';
+  }, { timeout: 8000 });
+  await adm.fill('#reply-body', CANARY);
+  await adm.click('.tool-toggle');
+  await adm.waitForFunction(() => document.querySelector('#reply-internal')?.checked === true, { timeout: 4000 });
+  await adm.click('#reply-submit');
+  await adm.waitForFunction((marker) => document.querySelector('#thread')?.textContent?.includes(marker), CANARY, { timeout: 8000 });
+});
+
+await step('sam: internal note is invisible to requesters', async () => {
+  await sam.reload({ waitUntil: 'networkidle' });
+  await sam.waitForSelector('#view-app:not(.hidden)', { timeout: 8000 });
+  await sam.click('#my-tickets .ticket-item >> text=VPN drops');
+  await sam.waitForSelector('.bubble', { timeout: 8000 });
+  const internalCount = await sam.locator('.bubble.internal').count();
+  if (internalCount !== 0) throw new Error(`requester sees ${internalCount} internal note bubble(s)`);
+  const text = await sam.textContent('#thread');
+  if (text.includes(CANARY)) throw new Error('requester can read the internal note');
+});
+
+await step('sam: staff-only functions return 403', async () => {
+  const token = await sam.evaluate(() => localStorage.getItem('MolnOSToken'));
+  for (const id of ['htdaudit', 'htdrprts', 'htdstlst']) {
+    const res = await fetch(`${BASE}/functions/run/${id}`, { headers: { 'x-user-token': `Bearer ${token}` } });
+    if (res.status !== 403) throw new Error(`${id}: expected 403, got ${res.status}`);
+  }
+});
+
+await step('sam: unknown ticket id returns 404, not 403', async () => {
+  const token = await sam.evaluate(() => localStorage.getItem('MolnOSToken'));
+  const res = await fetch(`${BASE}/functions/run/htdgettk`, {
+    method: 'POST',
+    headers: { 'x-user-token': `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: 'tkt_does_not_exist' })
+  });
+  if (res.status !== 404) throw new Error(`expected 404, got ${res.status}`);
 });
 
 await step('admin: canned response manager opens', async () => {
