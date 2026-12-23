@@ -33,6 +33,17 @@
   --resolved-soft: #f0f0f0;
   --closed: #a3a3a3;
   --closed-soft: #f5f5f5;
+  /* molnos-console semantic palette — vivid, used for data & status */
+  --info: #4a7ac8;
+  --info-soft: #e8f0fe;
+  --info-ink: #2f5aa8;
+  --warn: #f59e0b;
+  --warn-hover: #d97706;
+  --warn-soft: #fef3c7;
+  --warn-ink: #92400e;
+  --success: #5a8a5a;
+  --success-soft: #e8f4e8;
+  --success-ink: #3f6b3f;
   --danger: #dc2626;
   --danger-soft: #fee2e2;
   --internal: #f7f7f7;
@@ -196,7 +207,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .signin-panel-inner label { display: block; font-weight: 650; font-size: 0.8rem; color: var(--ink-soft); margin: 1.25rem 0 0.35rem; }
 .signin-panel-inner input { width: 100%; padding: 0.65rem 0.75rem; }
 .fineprint { color: var(--faint); font-size: 0.75rem; margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
-.signin-note { min-height: 1.2em; color: var(--accent-dark); font-size: 0.82rem; margin: 0.6rem 0 0; }
+.signin-note { min-height: 1.2em; color: var(--success-ink); font-size: 0.82rem; margin: 0.6rem 0 0; }
 
 @media (max-width: 880px) {
   .signin-card { grid-template-columns: 1fr; }
@@ -327,19 +338,19 @@ textarea { resize: vertical; min-height: 4.5rem; }
   padding: 0.16rem 0.6rem; font-size: 0.64rem; font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.07em;
 }
-.badge.open { background: #000; color: #fff; }
-.badge.pending { background: #fff; color: #111; box-shadow: inset 0 0 0 1px var(--line-strong); }
-.badge.resolved { background: #f0f0f0; color: #404040; }
+.badge.open { background: var(--info-soft); color: var(--info-ink); }
+.badge.pending { background: var(--warn-soft); color: var(--warn-ink); }
+.badge.resolved { background: var(--success-soft); color: var(--success-ink); }
 .badge.closed { background: #f5f5f5; color: var(--faint); }
 
 .priority { font-size: 0.68rem; font-weight: 750; text-transform: uppercase; letter-spacing: 0.08em; }
 .priority.urgent { color: var(--danger); }
-.priority.high { color: #111; }
+.priority.high { color: var(--warn-ink); }
 .priority.normal { color: var(--muted); }
 .priority.low { color: var(--faint); }
 
 .sla-chip { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 6px; padding: 0.1rem 0.45rem; }
-.sla-chip.risk { background: #f0f0f0; color: #525252; }
+.sla-chip.risk { background: var(--warn-soft); color: var(--warn-ink); }
 .sla-chip.breach { background: var(--danger-soft); color: var(--danger); }
 
 /* ───────────────────────── Console layout ───────────────────────── */
@@ -446,7 +457,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
   content: ''; position: absolute; left: 0; top: 0.34em; width: 2px; height: 0.95em;
   background: var(--line-strong);
 }
-.timeline li:first-child::before { background: #000; }
+.timeline li:first-child::before { background: var(--info); }
 
 /* ───────────────────────── Avatars ───────────────────────── */
 
@@ -468,22 +479,22 @@ textarea { resize: vertical; min-height: 4.5rem; }
   position: relative; overflow: hidden;
 }
 .stat::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: var(--line); }
-.stat.accent::after { background: #000; }
-.stat.good::after { background: #525252; }
+.stat.accent::after { background: var(--info); }
+.stat.good::after { background: var(--success); }
 .stat.bad::after { background: var(--danger); }
 .stat .num { font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .stat .lbl { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 750; margin-top: 0.15rem; }
 .stat .sub { color: var(--faint); font-size: 0.68rem; margin-top: 0.2rem; }
-.sla-ok { color: #000; }
+.sla-ok { color: var(--success-ink); }
 .sla-bad { color: var(--danger); }
 
 .bars { display: grid; gap: 0.42rem; }
 .bar-row { display: grid; grid-template-columns: 5.5rem 1fr 2.5rem; gap: 0.65rem; align-items: center; font-size: 0.8rem; color: var(--ink-soft); }
 .bar-track { background: var(--panel-soft); border-radius: 6px; height: 16px; overflow: hidden; }
 .bar { height: 100%; border-radius: 6px; background: #e0e0e0; min-width: 2px; transition: width 0.6s var(--ease); }
-.bar.open { background: #000; }
-.bar.pending { background: #737373; }
-.bar.resolved { background: #a3a3a3; }
+.bar.open { background: var(--info); }
+.bar.pending { background: var(--warn); }
+.bar.resolved { background: var(--success); }
 .bar.closed { background: #e0e0e0; }
 
 .chart-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1rem 0.6rem; background: #fff; }
@@ -499,8 +510,8 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .table-wrap { overflow-x: auto; }
 
 .oldest-banner {
-  display: flex; gap: 0.6rem; align-items: center; background: #f5f5f5; border: 1px solid var(--line);
-  color: var(--ink); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; font-size: 0.82rem;
+  display: flex; gap: 0.6rem; align-items: center; background: var(--warn-soft); border: 1px solid #f0d78c;
+  color: var(--warn-ink); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; font-size: 0.82rem;
 }
 .oldest-banner svg { width: 16px; height: 16px; flex: 0 0 auto; }
 
@@ -523,9 +534,9 @@ textarea { resize: vertical; min-height: 4.5rem; }
 /* ───────────────────────── Audit ───────────────────────── */
 
 .event-pill { display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 6px; padding: 0.1rem 0.45rem; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
-.event-pill.created { background: #f0f0f0; color: #111; }
-.event-pill.replied { background: #f0f0f0; color: #525252; }
-.event-pill.updated { background: #f5f5f5; color: #737373; }
+.event-pill.created { background: var(--info-soft); color: var(--info-ink); }
+.event-pill.replied { background: var(--warn-soft); color: var(--warn-ink); }
+.event-pill.updated { background: var(--success-soft); color: var(--success-ink); }
 
 /* ───────────────────────── Command palette ───────────────────────── */
 
