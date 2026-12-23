@@ -87,10 +87,11 @@ const browser = await chromium.launch();
 
   // Canned response manager (same view, one click away)
   await page.click('#manage-canned');
-  await page.waitForSelector('#canned-editor:not(.hidden)', { timeout: 5000 });
+  await page.waitForSelector('#modal-canned:not(.hidden)', { timeout: 5000 });
   await page.waitForTimeout(300);
+  await page.mouse.move(720, 700);
   await page.screenshot({ path: 'docs/admin-canned.png' });
-  await page.click('#manage-canned');
+  await page.keyboard.press('Escape');
 
   await page.click('.tab[data-tab="reports"]');
   await page.waitForSelector('.series-svg', { timeout: 10000 });
@@ -115,6 +116,11 @@ const browser = await chromium.launch();
   await signIn(page, SAM);
   await page.waitForSelector('#my-tickets .ticket-item', { timeout: 10000 });
   await page.screenshot({ path: 'docs/sam-my-requests.png' });
+  await page.click('#my-new-request');
+  await page.waitForSelector('#modal-new-ticket:not(.hidden)', { timeout: 5000 });
+  await page.fill('#nt-subject', 'Laptop battery dies by lunch');
+  await page.fill('#nt-body', 'It used to make the whole day. Now it’s 90 minutes by 10 a.m.');
+  await page.screenshot({ path: 'docs/new-request.png' });
   await ctx.close();
 }
 

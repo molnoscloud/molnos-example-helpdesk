@@ -82,6 +82,8 @@ await step('sam: sees own ticket #1002 in My requests', async () => {
 });
 
 await step('sam: files a new ticket ("Wifi on floor 1")', async () => {
+  await sam.click('#my-new-request');
+  await sam.waitForSelector('#modal-new-ticket:not(.hidden)', { timeout: 5000 });
   await sam.fill('#nt-subject', 'Wifi on floor 1 drops every few minutes');
   await sam.fill('#nt-body', 'The floor-1 access point reboots around lunch. Everyone loses video calls.');
   await sam.selectOption('#nt-priority', 'high');
@@ -121,8 +123,10 @@ await step('admin: canned response manager opens', async () => {
   const manage = adm.locator('#manage-canned');
   if (await manage.count()) {
     await manage.click();
-    await adm.waitForSelector('#canned-editor:not(.hidden)', { timeout: 5000 });
+    await adm.waitForSelector('#modal-canned:not(.hidden)', { timeout: 5000 });
     await shot(adm, 'admin-canned');
+    await adm.keyboard.press('Escape');
+    await adm.waitForSelector('#modal-canned.hidden', { state: 'hidden', timeout: 5000 });
   } else {
     throw new Error('canned manage button not present');
   }

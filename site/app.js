@@ -79,6 +79,31 @@ const avatar = (email, cls = 'avatar') => {
 const shortEmail = (email) => escapeHtml(String(email).split('@')[0]);
 
 const TOAST_ICONS = { success: 'check', error: 'alert', info: 'info' };
+
+/* ───────────────────────── Modals ───────────────────────── */
+
+const modal = (id) => document.getElementById(id);
+function openModal(id) {
+  const el = modal(id);
+  if (!el) return;
+  state.lastFocus = document.activeElement;
+  el.classList.remove('hidden');
+  const target = el.querySelector('input, textarea, select, button');
+  setTimeout(() => target?.focus(), 40);
+}
+function closeModal(id) {
+  const el = typeof id === 'string' ? modal(id) : id;
+  if (!el) return;
+  el.classList.add('hidden');
+  state.lastFocus?.focus?.();
+}
+document.addEventListener('click', (e) => {
+  const closer = e.target.closest('[data-modal-close]');
+  if (closer) {
+    e.preventDefault();
+    closeModal(closer.dataset.modalClose);
+  }
+});
 function toast(message, type = 'info') {
   const host = $('#toasts');
   const el = document.createElement('div');
@@ -386,6 +411,7 @@ $('#new-ticket-form').addEventListener('submit', async (e) => {
     pendingNewAttachments.length = 0;
     renderFileChips();
     $('#nt-note').textContent = '';
+    closeModal('modal-new-ticket');
     toast(`Request #${number} submitted`, 'success');
     await loadMyTickets();
     refreshCounts();
@@ -677,7 +703,7 @@ async function renderTicketDetail(container, data) {
       }
       e.target.value = '';
     });
-    $('#manage-canned', container).addEventListener('click', () => toggleCannedEditor(container, canned));
+    $('#manage-canned', container).addEventListener('click', () => openCannedModal());
   }
 
   // Reply submit
@@ -752,49 +778,79 @@ async function requesterSetStatus(ticketId, status) {
 }
 /* ───────────────────────── Canned responses ───────────────────────── */
 
-function toggleCannedEditor(container, canned) {
-  const host = $('#canned-editor', container);
-  if (!host.classList.contains('hidden')) { host.classList.add('hidden'); return; }
-  host.classList.remove('hidden');
-  host.style.cssText += 'display:grid;gap:.5rem;border:1px dashed var(--line-strong);border-radius:12px;padding:.75rem;margin:.75rem;background:var(--panel-soft)';
-  host.innerHTML = `
-    <strong style="font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)">Manage canned responses</strong>
-    <ul id="canned-list" class="staff-list" style="margin:0">
-      ${canned.length ? canned.map((c) => `<li><span class="staff-member-email">${escapeHtml(c.title)}</span><span style="display:flex;gap:.4rem"><button class="btn btn-ghost btn-sm" data-edit="${escapeHtml(c.id)}">Edit</button><button class="btn btn-danger btn-sm" data-del="${escapeHtml(c.id)}">Delete</button></span></li>`).join('') : '<li class="muted">None yet.</li>'}
-    </ul>
-    <input id="canned-title" type="text" placeholder="Title" maxlength="80" aria-label="Canned response title" />
-    <textarea id="canned-body" rows="2" placeholder="Response text" maxlength="4000" aria-label="Canned response body"></textarea>
-    <div style="display:flex;gap:.5rem;align-items:center"><button class="btn btn-primary btn-sm" id="canned-save">Save response</button><span id="canned-note" class="muted" style="font-size:.78rem"></span></div>`;
-  let editingId = null;
-  host.addEventListener('click', async (e) => {
-    const editId = e.target.closest('[data-edit]')?.dataset.edit;
-    const delId = e.target.closest('[data-del]')?.dataset.del;
-    if (editId) {
-      const c = canned.find((x) => x.id === editId);
-      if (c) { editingId = c.id; $('#canned-title', host).value = c.title; $('#canned-body', host).value = c.body; }
-      return;
-    }
-    if (delId) {
-      try {
-        await api.run('deleteCanned', { id: delId });
+const cannedState = { editingId: null };
+
+async function refreshCannedList() {
+  const list = $('#canned-list');
+  try {
+    const data = await api.run('listCanned');
+    const canned = data.canned ?? [];
+    list.innerHTML = canned.length
+      ? canned
+          .map(
+            (c) => `<li><span class="staff-member-email">${escapeHtml(c.title)}</span><span style="display:flex;gap:.4rem"><button class="btn btn-ghost btn-sm" data-edit="${escapeHtml(c.id)}">Edit</button><button class="btn btn-danger btn-sm" data-del="${escapeHtml(c.id)}">Delete</button></span></li>`
+          )
+          .join('')
+      : '<li class="muted">No canned responses yet — write one below.</li>';
+  } catch (error) {
+    list.innerHTML = `<li class="muted">${escapeHtml(error.message)}</li>`;
+  }
+}
+
+$('#canned-list').addEventListener('click', (e) => {
+  const editBtn = e.target.closest('[data-edit]');
+  const delBtn = e.target.closest('[data-del]');
+  if (editBtn) {
+    api.run('listCanned').then((data) => {
+      const c = (data.canned ?? []).find((x) => x.id === editBtn.dataset.edit);
+      if (c) {
+        cannedState.editingId = c.id;
+        $('#canned-title').value = c.title;
+        $('#canned-body').value = c.body;
+        $('#canned-title').focus();
+      }
+    }).catch((error) => toast(error.message, 'error'));
+    return;
+  }
+  if (delBtn) {
+    api.run('deleteCanned', { id: delBtn.dataset.del })
+      .then(async () => {
+        if (cannedState.editingId === delBtn.dataset.del) {
+          cannedState.editingId = null;
+          $('#canned-title').value = '';
+          $('#canned-body').value = '';
+        }
         toast('Canned response deleted', 'success');
-        host.classList.add('hidden');
-        $('#manage-canned', container).click();
-      } catch (error) {
-        toast(error.message, 'error');
-      }
-      return;
-    }
-    if (e.target.closest('#canned-save')) {
-      try {
-        await api.run('saveCanned', { id: editingId ?? undefined, title: $('#canned-title', host).value, body: $('#canned-body', host).value });
-        $('#canned-note', host).textContent = 'Saved. Reopen to see it in the list.';
-        toast('Canned response saved', 'success');
-      } catch (error) {
-        toast(error.message, 'error');
-      }
-    }
-  });
+        await refreshCannedList();
+      })
+      .catch((error) => toast(error.message, 'error'));
+  }
+});
+
+$('#canned-save').addEventListener('click', async () => {
+  const title = $('#canned-title').value;
+  const body = $('#canned-body').value;
+  try {
+    await api.run('saveCanned', { id: cannedState.editingId ?? undefined, title, body });
+    $('#canned-note').textContent = 'Saved.';
+    toast('Canned response saved', 'success');
+    $('#canned-title').value = '';
+    $('#canned-body').value = '';
+    cannedState.editingId = null;
+    await refreshCannedList();
+  } catch (error) {
+    $('#canned-note').textContent = error.message;
+    toast(error.message, 'error');
+  }
+});
+
+function openCannedModal() {
+  cannedState.editingId = null;
+  $('#canned-title').value = '';
+  $('#canned-body').value = '';
+  $('#canned-note').textContent = '';
+  openModal('modal-canned');
+  refreshCannedList();
 }
 
 /* ───────────────────────── Reports ───────────────────────── */
@@ -952,11 +1008,12 @@ $('#staff-add-form').addEventListener('submit', async (e) => {
   try {
     await api.run('setStaff', { email, role });
     toast(`${email.split('@')[0]} is now ${role === 'admin' ? 'an administrator' : 'an agent'}`, 'success');
-    $('#staff-note').textContent = '';
+    $('#staff-add-note').textContent = '';
     $('#staff-add-email').value = '';
+    closeModal('modal-staff-add');
     await loadStaff();
   } catch (error) {
-    $('#staff-note').textContent = error.message;
+    $('#staff-add-note').textContent = error.message;
     toast(error.message, 'error');
   }
 });
@@ -974,7 +1031,7 @@ const LABEL_BY_TAB = { my: 'My requests', console: 'Queue', reports: 'Reports', 
 
 function staticPaletteItems() {
   const items = [
-    { icon: 'plus', label: 'New ticket', hint: 'c', run: () => { switchTab('my'); $('#nt-subject').focus(); } }
+    { icon: 'plus', label: 'New ticket', hint: 'c', run: () => openModal('modal-new-ticket') }
   ];
   items.push({ icon: 'inbox', label: 'Go to My requests', hint: 'g m', run: () => switchTab('my') });
   if (api.isStaff) {
@@ -1093,6 +1150,15 @@ document.addEventListener('keydown', (e) => {
     togglePalette();
     return;
   }
+  if (e.key === 'Escape') {
+    const open = $$('.modal-backdrop:not(.hidden)');
+    if (open.length) {
+      e.preventDefault();
+      for (const el of open) el.classList.add('hidden');
+      state.lastFocus?.focus?.();
+      return;
+    }
+  }
   const tag = document.activeElement?.tagName ?? '';
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(tag);
   if (typing) {
@@ -1124,8 +1190,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key === 'c') {
     e.preventDefault();
-    switchTab('my');
-    $('#nt-subject').focus();
+    openModal('modal-new-ticket');
     return;
   }
   if (e.key === '/' && api.isStaff) {
@@ -1144,7 +1209,15 @@ $('#tabs').addEventListener('click', (e) => {
 $('#signout').addEventListener('click', () => api.logout());
 $('#claim-signout').addEventListener('click', () => api.logout());
 $('#refresh-contextual').addEventListener('click', () => LOADED[state.tab]?.());
-$('#quick-new').addEventListener('click', () => { switchTab('my'); $('#nt-subject').focus(); });
+$('#quick-new').addEventListener('click', () => openModal('modal-new-ticket'));
+$('#my-new-request').addEventListener('click', () => openModal('modal-new-ticket'));
+$('#open-staff-add').addEventListener('click', () => openModal('modal-staff-add'));
+$('#crumb-home').addEventListener('click', () => switchTab(api.isStaff ? 'console' : 'my'));
+
+// Delegation for dynamically rendered "New request" buttons (empty states)
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#empty-new-request')) openModal('modal-new-ticket');
+});
 
 $('#signin-form').addEventListener('submit', async (e) => {
   e.preventDefault();

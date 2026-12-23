@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>MolnOS Helpdesk — the self-hosted helpdesk</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Cpath d='M28 60V40l22 15 22-15v20' stroke='%23f59e0b' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23155e75'/%3E%3Cpath d='M28 60V40l22 15 22-15v20' stroke='%23f2fafc' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -15,7 +15,7 @@
         <div class="signin-card">
           <div class="signin-hero">
             <div class="brand brand-lg">
-              <svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0f172a"/><path d="M28 60V40l22 15 22-15v20" stroke="#f59e0b" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#155e75"/><path d="M28 60V40l22 15 22-15v20" stroke="#f2fafc" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <div>
                 <div class="brand-name">MolnOS Helpdesk</div>
                 <div class="brand-sub">by MolnOS</div>
@@ -63,7 +63,7 @@
       <div class="claim-wrap">
         <div class="claim-card">
           <div class="brand brand-lg">
-            <svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0f172a"/><path d="M28 60V40l22 15 22-15v20" stroke="#f59e0b" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#155e75"/><path d="M28 60V40l22 15 22-15v20" stroke="#f2fafc" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <div>
               <div class="brand-name">MolnOS Helpdesk</div>
               <div class="brand-sub">First-run setup</div>
@@ -82,7 +82,7 @@
     <div id="view-app" class="view hidden">
       <aside class="sidebar">
         <div class="sidebar-brand">
-          <svg class="brand-logo brand-logo-sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#f59e0b"/><path d="M28 60V40l22 15 22-15v20" stroke="#0f172a" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="brand-logo brand-logo-sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#155e75"/><path d="M28 60V40l22 15 22-15v20" stroke="#f2fafc" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <div class="sidebar-brand-text">
             <span class="sidebar-title">Helpdesk</span>
             <span class="sidebar-sub">MolnOS</span>
@@ -138,7 +138,11 @@
 
       <div class="main">
         <header class="pagehead">
-          <div class="crumb"><span class="crumb-root">Helpdesk</span><span class="crumb-sep">/</span><span id="crumb-current">My requests</span></div>
+          <div class="crumb">
+            <button class="crumb-link" id="crumb-home" type="button">Helpdesk</button>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <span id="crumb-current" class="crumb-current">My requests</span>
+          </div>
           <div class="pagehead-actions">
             <button class="btn btn-ghost btn-sm" id="refresh-contextual" title="Refresh this view">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -154,37 +158,18 @@
         <main class="content">
           <!-- My requests -->
           <section id="tab-my" class="tabpanel">
-            <div class="split-2">
-              <div class="panel new-ticket-panel">
-                <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>New request</h2></div>
-                <form id="new-ticket-form" class="new-ticket-form">
-                  <input id="nt-subject" type="text" required maxlength="200" placeholder="Subject — e.g. “Printer on floor 2 won’t wake”" />
-                  <textarea id="nt-body" required maxlength="5000" rows="4" placeholder="What happened? What did you expect? Attach anything that helps."></textarea>
-                  <div class="form-row">
-                    <div class="select-wrap">
-                      <select id="nt-priority" aria-label="Priority">
-                        <option value="low">Low priority</option>
-                        <option value="normal" selected>Normal priority</option>
-                        <option value="high">High priority</option>
-                        <option value="urgent">Urgent</option>
-                      </select>
-                      <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                    </div>
-                    <label class="attach-btn">
-                      <input id="nt-attachments" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,text/csv,application/zip" hidden />
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
-                      Attach
-                    </label>
-                    <span id="nt-files" class="file-chips"></span>
-                    <button type="submit" class="btn btn-primary" id="nt-submit"><span class="btn-label">Submit request</span></button>
-                  </div>
-                </form>
-                <p id="nt-note" class="signin-note" role="status"></p>
+            <div class="panel recent-panel">
+              <div class="panel-head">
+                <h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>My requests</h2>
+                <div style="display:flex;gap:.5rem;align-items:center">
+                  <button class="btn btn-ghost btn-sm" id="refresh-my">Refresh</button>
+                  <button class="btn btn-primary btn-sm" id="my-new-request">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    New request
+                  </button>
+                </div>
               </div>
-              <div class="panel recent-panel">
-                <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>My recent requests</h2><button class="btn btn-ghost btn-sm" id="refresh-my">Refresh</button></div>
-                <ul id="my-tickets" class="ticket-list"></ul>
-              </div>
+              <ul id="my-tickets" class="ticket-list"></ul>
             </div>
           </section>
 
@@ -257,7 +242,7 @@
           <section id="tab-audit" class="tabpanel hidden">
             <div class="panel">
               <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Audit trail</h2><button class="btn btn-ghost btn-sm" id="refresh-audit">Refresh</button></div>
-              <p class="muted audit-hint">Every state change emits a platform event; the <code>audit-sink</code> function writes it here. At-most-once by design.</p>
+              <p class="muted audit-hint">Every state change emits a platform event; the <code>audit-sink</code> function writes it here.</p>
               <div class="table-wrap">
                 <table class="table">
                   <thead><tr><th>When</th><th>Event</th><th>Ticket</th><th>Actor</th><th>Summary</th></tr></thead>
@@ -270,7 +255,13 @@
           <!-- Staff administration -->
           <section id="tab-staff" class="tabpanel hidden">
             <div class="panel">
-              <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Staff</h2></div>
+              <div class="panel-head">
+                <h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Staff</h2>
+                <button class="btn btn-primary btn-sm" id="open-staff-add">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Add member
+                </button>
+              </div>
               <p class="muted">Agents work the queue and see customer data. Admins additionally manage this roster — nobody can remove the last administrator.</p>
               <div class="staff-grid">
                 <div class="staff-col">
@@ -282,17 +273,6 @@
                   <ul id="staff-agents" class="staff-list"></ul>
                 </div>
               </div>
-              <form id="staff-add-form" class="staff-add-form">
-                <input id="staff-add-email" type="email" required placeholder="colleague@example.com" aria-label="Email to add" />
-                <div class="select-wrap">
-                  <select id="staff-add-role" aria-label="Role">
-                    <option value="agent">Agent</option>
-                    <option value="admin">Administrator</option>
-                  </select>
-                  <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                </div>
-                <button type="submit" class="btn btn-primary">Add to staff</button>
-              </form>
               <p id="staff-note" class="signin-note" role="status"></p>
             </div>
           </section>
@@ -316,6 +296,97 @@
           <span><kbd>g</kbd> then <kbd>q</kbd>/<kbd>r</kbd>/<kbd>a</kbd>/<kbd>s</kbd>/<kbd>m</kbd> jump views</span>
           <span><kbd>c</kbd> new ticket</span>
         </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ Modal: new request ═══════════ -->
+    <div class="modal-backdrop hidden" id="modal-new-ticket" role="dialog" aria-modal="true" aria-labelledby="modal-new-title">
+      <div class="modal-scrim" data-modal-close="modal-new-ticket"></div>
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="modal-new-title">New request</h3>
+          <button class="icon-btn icon-btn-light" data-modal-close="modal-new-ticket" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form id="new-ticket-form" class="modal-body new-ticket-form">
+          <input id="nt-subject" type="text" required maxlength="200" placeholder="Subject — e.g. “Printer on floor 2 won’t wake”" />
+          <textarea id="nt-body" required maxlength="5000" rows="5" placeholder="What happened? What did you expect? Attach anything that helps."></textarea>
+          <div class="form-row">
+            <div class="select-wrap">
+              <select id="nt-priority" aria-label="Priority">
+                <option value="low">Low priority</option>
+                <option value="normal" selected>Normal priority</option>
+                <option value="high">High priority</option>
+                <option value="urgent">Urgent</option>
+              </select>
+              <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <label class="attach-btn">
+              <input id="nt-attachments" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,text/csv,application/zip" hidden />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
+              Attach
+            </label>
+            <span id="nt-files" class="file-chips"></span>
+          </div>
+          <p id="nt-note" class="signin-note" role="status" style="margin:0"></p>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-ghost" data-modal-close="modal-new-ticket">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="nt-submit"><span class="btn-label">Submit request</span></button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ═══════════ Modal: canned responses ═══════════ -->
+    <div class="modal-backdrop hidden" id="modal-canned" role="dialog" aria-modal="true" aria-labelledby="modal-canned-title">
+      <div class="modal-scrim" data-modal-close="modal-canned"></div>
+      <div class="modal modal-wide" id="canned-editor">
+        <div class="modal-head">
+          <h3 id="modal-canned-title">Canned responses</h3>
+          <button class="icon-btn icon-btn-light" data-modal-close="modal-canned" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <ul id="canned-list" class="staff-list" style="margin:0"></ul>
+          <div class="canned-compose">
+            <input id="canned-title" type="text" placeholder="Title" maxlength="80" aria-label="Canned response title" />
+            <textarea id="canned-body" rows="2" placeholder="Response text" maxlength="4000" aria-label="Canned response body"></textarea>
+            <div style="display:flex;gap:.6rem;align-items:center">
+              <button class="btn btn-primary" id="canned-save">Save response</button>
+              <span id="canned-note" class="muted" style="font-size:.8rem"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ Modal: add staff member ═══════════ -->
+    <div class="modal-backdrop hidden" id="modal-staff-add" role="dialog" aria-modal="true" aria-labelledby="modal-staff-title">
+      <div class="modal-scrim" data-modal-close="modal-staff-add"></div>
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="modal-staff-title">Add to staff</h3>
+          <button class="icon-btn icon-btn-light" data-modal-close="modal-staff-add" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form id="staff-add-form" class="modal-body new-ticket-form">
+          <input id="staff-add-email" type="email" required placeholder="colleague@example.com" aria-label="Email to add" />
+          <div class="select-wrap" style="display:flex">
+            <select id="staff-add-role" aria-label="Role" style="width:100%">
+              <option value="agent">Agent</option>
+              <option value="admin">Administrator</option>
+            </select>
+            <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <p id="staff-add-note" class="signin-note" role="status" style="margin:0"></p>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-ghost" data-modal-close="modal-staff-add">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add member</button>
+          </div>
+        </form>
       </div>
     </div>
 
