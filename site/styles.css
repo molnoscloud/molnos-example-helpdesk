@@ -768,3 +768,18 @@ code { font-size: 0.85em; }
 .ticket-head { margin: 0 calc(-1 * var(--bleed)) 0.9rem; padding: 0 var(--bleed) 0.8rem; }
 .sidebar-card { margin: 1rem calc(-1 * var(--bleed)) 0; padding: 1rem var(--bleed) 0; }
 .timeline { margin: 1rem calc(-1 * var(--bleed)) 0; padding: 0.85rem var(--bleed) 0; }
+
+/* ───────────────────────── Overflow hardening ───────────────────────── */
+
+html, body { overflow-x: clip; }
+
+.ticket-subject { min-width: 0; overflow-wrap: anywhere; }
+.ticket-meta { flex-wrap: wrap; }
+.ticket-meta span { min-width: 0; overflow-wrap: anywhere; }
+
+.palette-item span { min-width: 0; overflow-wrap: anywhere; }
+
+.attachment-pill { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-chip { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag-chip { max-width: 100%; overflow-wrap: anywhere; }
+.bubble-head strong { min-width: 0; overflow-wrap: anywhere; }
