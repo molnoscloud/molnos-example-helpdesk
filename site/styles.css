@@ -879,3 +879,15 @@ html, body { overflow-x: clip; }
   .panel-head { flex-wrap: wrap; row-gap: 0.5rem; }
   .panel-head > div { flex-wrap: wrap; }
 }
+
+/* ───────────────────────── Stacked layouts: flat queue & ticket — no bounding frame ───────────────────────── */
+@media (max-width: 1080px) {
+  /* Single-pane: each surface spans the full column, so the white card
+     frame is a redundant box-in-box. Flat on the canvas; hairlines and
+     the content inset do the separation. Desktop (≥1080) keeps the
+     split-view panes. */
+  .queue-panel, .detail-panel {
+    background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  }
+  .queue-panel { --bleed: 0; padding: 0; }
+}
