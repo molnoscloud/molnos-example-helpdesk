@@ -1,39 +1,37 @@
 # MolnOS Example: Helpdesk
 
-A **complete helpdesk** — the kind of software you'd otherwise rent by the agent-month — running end-to-end on [MolnOS](https://molnos.cloud): multi-role request tracking with SLA reporting, an agent console, canned responses, attachments, an event-driven audit trail, and a requester portal. One MolnOS instance, one `molnos.json` apply, zero external services.
+A complete, ready-to-use helpdesk — requester portal, staff console, SLA reporting, audit trail — running on a **single MolnOS instance** with no external services. One `molnos.json`, one `molnos iac apply`, and your team has a working support desk — 16 serverless functions under the hood, one instance, one process.
 
 ![Admin queue](docs/admin-queue.png)
 
-## Why this example exists
+## What you get out of the box
 
-Inbox proves the primitives work for a toy. Builder proves MolnOS can host an AI app-builder. This one exists to answer a specific claim: _“KV store + static sites + toy functions can't run serious software.”_ A helpdesk is serious software by any definition that matters:
+- **A requester portal** — sign in, file a ticket (priority, attachments), track it, reply, reopen, close.
+- **A staff console** — filterable queue with live counts, full-text search, one-click *Assign to me*, SLA-risk badges, and a docked composer (reply or staff-only internal note, canned responses, attachments) that is always one action away.
+- **An operational view** — pipeline by status, first-response and resolution SLA attainment, a 14-day created/resolved trend, per-agent workload, and the oldest open ticket, exportable from the data you already have.
+- **A built-in audit trail** — every ticket lifecycle event lands in a staff-only feed, written by an event-triggered function, not by application code calling an audit API.
+- **Real multi-role access control** — requesters, agents, and administrators, enforced server-side in every function, not hidden in the UI.
 
-- **Multi-role RBAC** — requesters, agents, and administrators, with an app-level staff roster layered on MolnOS instance users.
-- **A real workflow** — open → pending → resolved → closed, reopen on requester reply, SLA clocks on every ticket.
-- **A genuinely relational-shaped data model** on a KV store — tickets, replies, activity, and hand-maintained secondary indexes (by status, assignee, and requester) — done deliberately, documented, and honest about its trade-offs.
-- **Auditability** — every state change emits a platform event; a subscribed function (`audit-sink`) writes the audit trail.
-- **Attachments** — funneled through a function that validates content type and size before writing to storage (the base `user` role has no `storage.object.write`).
+## How this example uses MolnOS
 
-## What it is not
+Every capability below is load-bearing — nothing is decorative.
 
-- **Not multi-tenant SaaS.** One instance, one roster. (Multi-tenant = one MolnOS instance per tenant, by design.)
-- **Not a Zendesk replacement.** No inbound email piping (would need an external SMTP ingress), no knowledge base, no chat widget.
-- **Not infinitely scalable.** Single-node vertical scale. See [Honest limits](#honest-limits).
+| MolnOS capability | What it does here | What you don't need |
+| --- | --- | --- |
+| **Sites** | The entire frontend (vanilla HTML/CSS/JS, no framework, no build) is hosted and served by MolnOS | A static host, a CDN, a cert pipeline |
+| **Functions** | 15 HTTP functions (artifact deploys, per-function IAM bindings) power every read and write | A Lambda-style account, API gateway, or separate API service |
+| **Events** | `helpdesk.ticket.*` events fire on every state change; `audit-sink` consumes them into `helpdesk-audit` | Webhook plumbing, queue infrastructure, an audit pipeline |
+| **Databases (KV)** | 7 tables with explicit, hand-maintained secondary indexes (status, assignee, requester) | A managed database cluster, or a query language to babysit |
+| **Storage** | `helpdesk-attachments` bucket holds uploads; writes go **through a function** that validates size and content type before storing | An object-storage account, plus the IAM wiring that usually comes with it |
+| **Schemas** | `helpdesk-ticket-input` / `helpdesk-reply-input` validate payloads at the edge before any write touches a table | A validation service or hand-rolled guards at every call site |
+| **Applications** | The instance registers `helpdesk-app` as a first-class application with redirect URIs | A separate OIDC/app-registration ceremony |
+| **Identity & IAM** | Magic-link sign-in at the instance level; every function resolves the caller server-side (`/identity/whoami`) and authorizes independently | An auth provider, session middleware, or “trust the UI” shortcuts |
+| **Observability** | SLA attainment, first-response and resolution averages, 14-day trend, per-agent workload — computed from your own data | A metrics stack wired to a support tool |
+| **Encryption at rest** | AES-256-GCM on all instance state — users, sessions, tickets, notes | A KMS, a key-rotation policy, or a compliance slide deck |
 
-## Feature tour
+And the part operators notice first: **one apply converges all of it.** `molnos iac apply molnos.json` creates the tables, bucket, schemas, 16 functions, the site, and the application registration — and fails loudly if a binding references something that doesn't exist. There is no deploy drift to audit because there is no second system to drift toward.
 
-| Area | What works |
-| --- | --- |
-| Requester portal | Sign in, file ticket (priority, attachments, schema-validated), track own tickets, reply, reopen, mark resolved/closed |
-| Agent console | Queue with status/assignee/priority filters + full-text search, one-click assign-to-me, SLA-risk badges, live status counts |
-| Inbox-zero UX | Command palette (`⌘K` / `Ctrl+K`) with fuzzy ticket search, keyboard navigation, `g q/r/a/s/m` view shortcuts, `c` for a new request, `/` to focus queue search. Cross-cutting actions open modal dialogs (new request, canned responses, add staff member) — `Esc`, scrim click or ✕ to dismiss. Warm-stone neutrals with a deep petrol accent |
-| Admin | Staff roster (promote/demote admins and agents; last-admin protection), first-run claim bootstrap |
-| Reporting | Pipeline by status, first-response and resolution SLA attainment, 14-day created/resolved SVG trend chart, per-agent workload, oldest-open ticket |
-| Audit | `helpdesk.ticket.created / replied / updated` events consumed by `audit-sink` → `helpdesk-audit` table → staff-only Audit tab with event pills |
-| Attachments | ≤ 2MB; png/jpeg/gif/webp/pdf/txt/csv/zip; server-side validated; public-read bucket (see limits) |
-| Feedback | Toast notifications, staggered loading skeletons, designed empty states, focus-visible rings, reduced-motion support |
-
-## Screenshots
+## The 60-second tour
 
 | | |
 | --- | --- |
@@ -43,118 +41,95 @@ Inbox proves the primitives work for a toy. Builder proves MolnOS can host an AI
 | ![My requests](docs/sam-my-requests.png) | ![New request](docs/new-request.png) |
 | ![Staff](docs/admin-staff.png) | ![Canned](docs/admin-canned.png) |
 
-_(Screenshots are generated by `scripts/screenshots.mjs` and `scripts/e2e.mjs` against a live instance.)_
-
-## Prerequisites
-
-- MolnOS Core **2.x** running (see below — any lane works; this example was built and verified on a Node 2.4.0 instance with `molnos.singleProcess: true`)
-- `molnos` CLI ≥ 2.0.6 on your PATH
-- Node.js ≥ 20 for the build (functions are bundled with esbuild)
-- An SMTP sink or real SMTP server — required for magic-link sign-in. Locally, any throwaway sink works; this repo’s example used a 20-line Node sink + `skipAuthentication: true`.
-
-### Run your own MolnOS instance for it (throwaway recommended)
-
-```bash
-# 1. Write a config for the throwaway (adjust ports/paths to taste)
-cat > molnos.config.json <<'EOF'
-{
-  "email": { "host": "127.0.0.1", "port": 3255, "secure": false,
-            "user": "molnos@example.com", "password": "x",
-            "skipAuthentication": true, "skipMXRecordCheck": true, "skipEmailValidation": true },
-  "server": { "port": 3310, "host": "127.0.0.1", "allowedDomains": ["http://127.0.0.1:3310"] },
-  "molnos": {
-    "dataPath": "./data",
-    "singleProcess": true,
-    "initialUser": { "email": "you@example.com", "userName": "Admin" }
-  },
-  "auth": { "jwtSecret": "<openssl rand -hex 32>", "consoleUrl": "http://127.0.0.1:3310" }
-}
-EOF
-
-# 2. Start SMTP sink (captures magic links to sink.log), then:
-MOLNOS_CONFIG_FILE=./molnos.config.json node /path/to/molnos-core/dist/molnos_core.mjs
-```
-
-Note the capability services listen on hardcoded 3001–3005 on the Node lane’s default child-process install — set `molnos.singleProcess: true` (as above) or re-port those before starting. Do **not** reuse your main instance for this; it is an example, not a sandbox you can trust with real data.
-
-### Install the app
-
-```bash
-npm install
-# Point the app at YOUR instance — edit functions/config.mjs (apiBaseUrl)
-# and molnos.json (applications.redirectUris → your host’s auth-callback.html URL),
-# and site/app.js if it differs (it derives the origin automatically — usually nothing to do).
-npm run build
-molnos configure url http://127.0.0.1:3310   # or: export MOLNOS_API_URL=…
-molnos auth login you@example.com            # grab the link from your SMTP sink
-molnos auth verify <token> you@example.com
-molnos iac apply molnos.json                 # creates tables, bucket, schemas, functions, site, application registration
-```
-
-Then open `http://<your-instance>/sites/projects/helpdesk-site/index.html`, sign in, and **claim the administrator seat** on first run.
-
-### Create more users
-
-Instance users are created by an admin against the Identity API (`POST /identity/users` with `{email, name, roles:["user"]}`). There is deliberately no self-signup; a “sign up” button would be a lie about how MolnOS works.
-
-## Architecture
+## Under the hood
 
 ```
-Browser (static site: HTML/CSS/vanilla JS, no framework, no build step)
-  │  POST /auth/login → magic link → auth-callback.html → /auth/verify
-  │  every API call: Authorization (whoami/refresh/logout) + x-user-token (functions)
+Browser (static site, vanilla JS, no framework, no build)
+  │  magic-link auth → auth-callback.html → /auth/verify
+  │  every API call carries the user's session; every function verifies it
   ▼
 MolnOS Core (single process)
-  ├─ Identity ── /identity/whoami           (functions introspect the caller's token here)
+  ├─ Identity ── /identity/whoami           (functions introspect the caller here)
   ├─ Sites ──── static hosting of site/
-  ├─ Storage ── helpdesk-attachments bucket (public read)
-  ├─ Databases ─ 7 tables (see below)
-  ├─ Schemas ── helpdesk-ticket-input / helpdesk-reply-input (validate on the write path)
+  ├─ Storage ── helpdesk-attachments bucket (public read; see limits)
+  ├─ Databases ─ 7 tables, explicit index tables (helpdesk-idx)
+  ├─ Schemas ── input validation on the write path
   └─ Functions ─ artifact deploys, least-privilege bindings
         ├─ HTTP functions (allowUnauthenticated + server-side whoami introspection)
         └─ audit-sink — event trigger (helpdesk.ticket.*) → helpdesk-audit table
 ```
 
-### Tables and the index strategy
+The requester never sees staff data: internal notes are stripped server-side, and other people's tickets answer **404, not 403**. Authorization lives inside the functions; the UI merely hides staff chrome.
 
-| Table | Key | Contents |
-| --- | --- | --- |
-| `helpdesk-tickets` | `<uuid>` | Ticket row — source of truth |
-| `helpdesk-replies` | `reply:<ticketId>:<ts>:<rand>` | Public replies + internal notes |
-| `helpdesk-activity` | `activity:<ticketId>:<ts>:<rand>` | Human timeline (who did what) |
-| `helpdesk-meta` | `staff`, `counter:tickets`, `settings:sla` | Roster, ticket numbering, SLA knobs |
-| `helpdesk-idx` | `status:<s>`, `assignee:<email|unassigned>`, `requester:<email>` | JSON arrays of ticket ids |
-| `helpdesk-canned` | `canned:<uuid>` | Canned responses |
-| `helpdesk-audit` | `audit:<iso>:<rand>` | Event-sourced audit trail |
+| Table | Contents |
+| --- | --- |
+| `helpdesk-tickets` | The ticket row — source of truth |
+| `helpdesk-replies` | Public replies and internal notes (`reply:<ticketId>:<ts>:<rand>`) |
+| `helpdesk-activity` | Human-readable timeline (who did what) |
+| `helpdesk-meta` | Staff roster, ticket counter, SLA knobs |
+| `helpdesk-idx` | Secondary indexes: `status:*`, `assignee:*`, `requester:*` |
+| `helpdesk-canned` | Canned responses |
+| `helpdesk-audit` | Event-sourced audit trail |
 
-List endpoints use an index where one exists (`status`, `requester`, `assignee=me`), full scans otherwise (documented choice at demo scale; see limits). Index rows are read-modify-write — fine on a single node at this volume; concurrent status flips on the *same* ticket can interleave, which is why the UI always renders from the ticket row, not from index contents.
+## Run it yourself
 
-### Security model
+```bash
+npm install && npm run build
+molnos iac apply molnos.json          # tables, bucket, schemas, functions, site, app registration
+```
 
-- Function invocations are **unauthenticated at the MolnOS layer** (the base `user` role can't invoke functions), so each function introspects the caller's token server-side against `GET /identity/whoami`. Client-supplied identity is never trusted.
-- **Authorization lives at the function/service edge**, not in the UI: requester vs staff vs admin is enforced inside every handler. Requesters get **404, not 403**, for tickets that aren't theirs. Internal notes are stripped from requester payloads server-side.
-- Bindings are least-privilege per function (tables, schemas, buckets, and event names are all explicit). The deploy fails loudly if a binding references something that doesn't exist.
-- Attachments upload **through a function**, not directly to storage — validating size and content type, because the base `user` role holds no `storage.object.write`.
-- MolnOS encrypts all state at rest (AES-256-GCM). Nothing in this app bypasses that.
+Point it at a throwaway MolnOS instance (never your production one — it's an example, not a sandbox): a local SMTP sink captures magic links into `sink.log`, then sign in, **claim the administrator seat** on first run, and load the demo workload:
+
+```bash
+SMTP_SINK_LOG=/path/to/sink.log node scripts/seed.mjs   # 30-ticket, multi-status demo data
+```
+
+Full setup — config, SMTP sink, creating users, ports — is in the [deployment notes](#deployment-notes) below.
+
+## Deployment notes
+
+- **Instance**: any MolnOS Core 2.x lane works. This example was built and verified against a Node 2.4.0 instance with `molnos.singleProcess: true`. Keep the capability services on a single port set or re-port them; do not reuse an instance you care about.
+- **Config sketch**:
+
+  ```json
+  {
+    "email": { "host": "127.0.0.1", "port": 3255, "secure": false,
+               "user": "molnos@example.com", "password": "x",
+               "skipAuthentication": true, "skipMXRecordCheck": true, "skipEmailValidation": true },
+    "server": { "port": 3310, "host": "127.0.0.1", "allowedDomains": ["http://127.0.0.1:3310"] },
+    "molnos": { "dataPath": "./data", "singleProcess": true,
+                "initialUser": { "email": "you@example.com", "userName": "Admin" } },
+    "auth": { "jwtSecret": "<openssl rand -hex 32>", "consoleUrl": "http://127.0.0.1:3310" }
+  }
+  ```
+
+- **Function instance URL**: set `functions/config.mjs` (`apiBaseUrl`) and the `applications.redirectUris` in `molnos.json` to your host.
+- **Create users**: an instance admin creates them via the Identity API (`POST /identity/users` with `{email, name, roles:["user"]}`). There is deliberately no self-signup.
+- **SMTP**: any sink works locally; in real deployments, point MolnOS at your mail provider and magic links arrive in real inboxes.
 
 ## Honest limits
 
-This is an example that respects the platform's envelope, not a demo that pretends otherwise:
+This example respects the platform's envelope instead of pretending otherwise:
 
-1. **KV, not SQL.** No joins, no ad-hoc queries. Every "relationship" is a key or an index table. `report-summary` and unfiltered staff queue do full scans — fine to low tens of thousands of tickets on one node; past that you'd want a materialized rollup (MolnOS has no cron — an external scheduler hitting a refresh function, or accept the cost).
-2. **Manual secondary indexes.** They can lag/diverge under concurrent same-ticket writes. Mitigated by always rendering from the ticket row; for a heavier workload, add compare-and-set discipline or serialize writes per ticket.
-3. **Concurrency.** 16 invocations process-wide by default (overridable operator-side). 429s under burst.
-4. **No cron / no websockets.** SLA timers are evaluated at read time (percentiles on resolved tickets), not by background reapers. Real-time updates = refresh.
-5. **Attachments bucket is public-read.** Anyone with the URL can fetch the file. Switch to signed URLs (`/storage/buckets/{b}/objects/{key}/sign`) for anything sensitive — the function already returns the key if you want to do that.
-6. **Scale-out is one node, one primary.** Stand up multiple instances for HA and federate at the edge, or accept vertical scale. MolnOS scales vertically by design.
-7. **Magic-link auth only.** OAuth providers work at the instance level, but the app doesn't wire them.
-8. **The staff roster lives in KV**, not in MolnOS IAM roles. That's deliberate (app-scoped roles), but it means MolnOS role admin and app admin are two rosters to keep straight.
+1. **KV, not SQL.** No joins or ad-hoc queries; relationships are keys and index tables. `report-summary` and the unfiltered staff queue are documented full scans — comfortable into the low tens of thousands of tickets on one node. Beyond that, materialize a rollup (MolnOS has no cron — an external scheduler can hit a refresh function, or accept the cost).
+2. **Manual secondary indexes** can lag under concurrent same-ticket writes; the UI always renders from the ticket row, not the index. For heavier write volume, add compare-and-set discipline per ticket.
+3. **Concurrency**: 16 invocations process-wide by default (operator-tunable). 429s under burst.
+4. **No cron, no websockets.** SLA timers evaluate at read time; real-time means refresh.
+5. **Attachments bucket is public-read.** For sensitive files, serve signed URLs (`/storage/buckets/{b}/objects/{key}/sign`) — the function already stores the key to enable it.
+6. **One node, vertical scale.** For HA, run multiple instances behind your edge load balancer.
+7. **Magic-link auth only.** OAuth providers exist at the instance level; this app doesn't wire them.
+8. **The staff roster lives in KV**, not in MolnOS IAM — deliberate (app-scoped roles), but there are two rosters to keep straight.
 
-## Verification
+None of these are workarounds — they're the trade you're making explicitly, and the example shows you where the seams are.
 
-- `scripts/e2e.mjs` — drives a real browser through **both roles** against a live instance: magic-link sign-in for a requester and for the admin (or, with `SAM_TOKEN`/`ADMIN_TOKEN` set, direct session injection — useful when you've been verifying all afternoon and would rather not nibble the auth rate limiter), filing a ticket, queue filtering, agent reply, canned responses, reports, and the audit trail. Last full pass: **all steps green**. Note: every sign-in is a real magic link and the auth routes are rate-limited (30 per 15 minutes per user by default) — hammering it in a loop will lock you out briefly.
-- `scripts/screenshots.mjs` — regenerates every PNG in `docs/` (sign-in, queue with live counts, ⌘K palette, ticket detail, canned manager, reports with the SVG trend, audit with event pills, staff roster, requester view). Accepts `SAM_TOKEN`/`ADMIN_TOKEN` env vars to skip the login flow.
-- `scripts/seed.mjs` — rebuilds a 30-ticket, multi-status demo workload from scratch (claim → bulk create → triage). Combine with `molnos context destroy helpdesk-demo --force && molnos iac apply molnos.json` for a fully reproducible demo environment.
+## Verify it yourself
+
+- `node scripts/e2e.mjs` drives a real browser through both roles against a live instance: sign-in, filing, queue filtering, replying, canned responses, reports, audit trail. Last full pass: **all steps green**.
+- `node scripts/screenshots.mjs` regenerates every PNG above against a live instance.
+- `node scripts/seed.mjs` rebuilds the 30-ticket demo workload from scratch (combine with `molnos context destroy helpdesk-demo --force && molnos iac apply molnos.json` for a fully reproducible demo).
+- Note: e2e performs real magic-link sign-ins and the auth routes are rate-limited (30 per 15 min per user by default); repeated runs may need a short pause. `SAM_TOKEN`/`ADMIN_TOKEN` env vars inject sessions directly to skip the limiter.
+
+Features on display: multi-role RBAC with last-admin protection and first-run claim, a workflow (open → pending → resolved → closed, reopen on reply), SLA clocks on every ticket, staff-only internal notes, attachments validated server-side, an event-sourced audit feed, a command palette (`⌘K`/`Ctrl+K`, `g q/r/a/s/m` jump to views, `c` new request, `/` focus the queue search), and a UI that would not embarrass a commercial tool — without a framework, a build step, or a single external service.
 
 ## License
 
