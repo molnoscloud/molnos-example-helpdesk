@@ -125,7 +125,7 @@ const slaChipFor = (ticket) => {
   if (!openState) return '';
   const ageMin = minutesAgo(ticket.createdAt);
   if (!ticket.firstAgentReplyAt && ageMin > 240) {
-    return '<span class="sla-chip breach">SLA at risk</span>';
+    return '<span class="sla-chip breach">SLA breach</span>';
   }
   return '';
 };
@@ -349,7 +349,7 @@ function ticketItem(ticket, onSelect) {
   li.tabIndex = 0;
   li.setAttribute('role', 'button');
   li.innerHTML = `
-    <span class="ticket-num">#${ticket.number}</span>
+    <span class="ticket-num">#${escapeHtml(String(ticket.number))}</span>
     <span class="ticket-subject">${escapeHtml(ticket.subject)}</span>
     <span class="ticket-meta">${avatar(ticket.requester, 'avatar avatar-xs')}<span>${shortEmail(ticket.requester)}</span><span aria-hidden="true">·</span><span>updated ${fmtAge(ticket.updatedAt)}</span><span aria-hidden="true">·</span><span>${ticket.replyCount ?? 0} repl${ticket.replyCount === 1 ? 'y' : 'ies'}</span></span>
     <span class="ticket-side">
@@ -504,27 +504,23 @@ async function loadQueue() {
 }
 /* ───────────────────────── Ticket detail ───────────────────────── */
 
+let ticketSeq = 0;
 async function openTicket(id, context = state.tab) {
+  // On narrow layouts the queue detail sits far below the list — open the
+  // full-width ticket view instead so the reply lands on screen.
+  if (context === 'queue' && window.matchMedia('(max-width: 1080px)').matches) context = 'ticket';
+  const seq = ++ticketSeq;
   const target = context === 'queue' ? $('#queue-detail') : $('#tab-ticket .panel');
-  if (context !== 'queue') switchTabPanel('ticket');
+  if (context !== 'queue') switchTab('ticket');
   target.innerHTML = `<div class="empty-detail"><div class="skeleton" style="width:70%;height:1.4rem;margin:0 auto .6rem"></div><div class="skeleton" style="width:45%;height:.9rem;margin:0 auto"></div></div>`;
   try {
     const data = await api.run('getTicket', { id });
-    renderTicketDetail(target, data);
+    if (seq !== ticketSeq) return; // an older open was superseded
+    renderTicketDetail(target, data, context);
   } catch (error) {
+    if (seq !== ticketSeq) return;
     target.innerHTML = `<div class="empty-detail"><div class="empty-illustration">${icon('alert')}</div><h3>Couldn’t open that ticket</h3><p class="muted">${escapeHtml(error.message)}</p></div>`;
   }
-}
-
-function switchTabPanel(name) {
-  for (const t of TABS) {
-    const panel = $(`#tab-${t}`);
-    if (panel) panel.classList.toggle('hidden', t !== name);
-  }
-  $$('.tab').forEach((el) => el.classList.toggle('active', el.dataset.tab === name));
-  const crumb = $('#crumb-current');
-  if (crumb) crumb.textContent = CRUMBS[name] ?? 'Helpdesk';
-  state.tab = name;
 }
 
 function staffOptions(emails) {
@@ -544,8 +540,8 @@ function attachmentHtml(attachment) {
   return `<a class="attachment-pill" href="${escapeHtml(url)}" target="_blank" rel="noopener">${icon('paperclip', '')}${escapeHtml(attachment.name)}</a>`;
 }
 
-async function renderTicketDetail(container, data) {
-  const { ticket, replies, activity, you } = data;
+async function renderTicketDetail(container, data, context = 'ticket') {
+  const { ticket, replies = [], activity = [], you } = data;
   const myEmail = api.userIdentity?.email;
   const iAmStaff = Boolean(you?.staff);
   const canStaff = iAmStaff;
@@ -564,13 +560,15 @@ async function renderTicketDetail(container, data) {
     } catch { /* non-fatal */ }
   }
 
+  const back = context === 'queue' ? '' : `<button class="btn btn-ghost btn-sm ticket-back" id="ticket-back" type="button">← ${canStaff ? 'Queue' : 'My requests'}</button>`;
   container.innerHTML = `
+    ${back}
     <div class="ticket-head">
-      <div class="crumb-mini">${canStaff ? 'Queue' : 'My requests'} <span aria-hidden="true">/</span> Ticket #${ticket.number}</div>
+      <div class="crumb-mini">${canStaff ? 'Queue' : 'My requests'} <span aria-hidden="true">/</span> Ticket #${escapeHtml(String(ticket.number))}</div>
       <div class="ticket-head-row">
         <div>
           <div class="badges">
-            <span class="ticket-num" style="font-size:.85rem">#${ticket.number}</span>
+            <span class="ticket-num" style="font-size:.85rem">#${escapeHtml(String(ticket.number))}</span>
             <span class="badge ${escapeHtml(ticket.status)}">${escapeHtml(ticket.status)}</span>
             <span class="priority ${escapeHtml(ticket.priority)}">${escapeHtml(ticket.priority)}</span>
             ${slaChipFor(ticket)}
@@ -610,7 +608,6 @@ async function renderTicketDetail(container, data) {
         <span class="muted" style="font-size:.72rem;margin-left:auto">⏎ send · ⇧⏎ newline</span>
         <button type="submit" class="btn btn-primary" id="reply-submit"><span class="btn-label">${canStaff ? 'Send' : 'Comment'}</span></button>
       </div>
-      <div id="canned-editor" class="canned-editor hidden"></div>
       <p id="reply-note" class="signin-note" role="status" style="padding:0 .15rem .35rem"></p>
     </form>
     ${canStaff ? `
@@ -621,7 +618,6 @@ async function renderTicketDetail(container, data) {
         <div><label for="sb-assignee">Assignee</label>
           <div class="select-wrap"><select id="sb-assignee">
             <option value="" ${!ticket.assignee ? 'selected' : ''}>Unassigned</option>
-            <option value="me">Me</option>
             ${staffOptions(staffEmails)}
           </select><svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
         </div>
@@ -645,6 +641,8 @@ async function renderTicketDetail(container, data) {
       <strong>Activity</strong>
       <ul>${activity.map((a) => `<li>${escapeHtml(a.summary)} <span class="muted">· ${fmtDate(a.createdAt)} · ${escapeHtml(a.actor)}</span></li>`).join('')}</ul>
     </div>`;
+
+  $('#ticket-back', container)?.addEventListener('click', () => switchTab(canStaff ? 'console' : 'my'));
 
   const thread = $('#thread', container);
   const everything = [
@@ -964,7 +962,7 @@ async function loadReports() {
   host.innerHTML = `<div class="stat-grid">${'<div class="stat"><div class="skeleton" style="height:1.6rem;width:60%"></div><div class="skeleton" style="height:.7rem;width:85%;margin-top:.5rem"></div></div>'.repeat(6)}</div><div class="skeleton" style="height:11rem"></div>`;
   try {
     const r = await api.run('reportSummary');
-    const maxStatus = Math.max(1, ...Object.values(r.byStatus));
+    const maxStatus = Math.max(1, ...Object.values(r.byStatus ?? {}));
     const first = r.sla.firstResponse;
     const res = r.sla.resolution;
     const slaClass = (v) => (v == null ? '' : v >= 0.9 ? 'good' : 'bad');
@@ -979,8 +977,8 @@ async function loadReports() {
       </div>
       <div class="bars">
         <h3 style="margin:0 0 .15rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)">Pipeline</h3>
-        ${['open','pending','resolved','closed'].map((s) => `
-          <div class="bar-row"><span>${s}</span><div class="bar-track"><div class="bar ${s}" style="width:${(r.byStatus[s] / maxStatus) * 100}%"></div></div><span style="font-variant-numeric:tabular-nums">${r.byStatus[s]}</span></div>`).join('')}
+        ${['open','pending','resolved','closed'].map((s) => { const n = r.byStatus?.[s] ?? 0; return `
+          <div class="bar-row"><span>${s}</span><div class="bar-track"><div class="bar ${s}" style="width:${(n / maxStatus) * 100}%"></div></div><span style="font-variant-numeric:tabular-nums">${n}</span></div>`; }).join('')}
       </div>
       <div class="chart-card">
         <div class="chart-head">
@@ -1156,7 +1154,7 @@ async function updatePalette(query) {
       const data = await api.run('listTickets', null, { q: needle });
       ticketItems = (data.tickets ?? []).slice(0, 7).map((t) => ({
         icon: 'inbox',
-        label: `#${t.number} — ${t.subject}`,
+        label: `#${escapeHtml(String(t.number))} — ${escapeHtml(t.subject)}`,
         hint: t.status,
         run: () => openTicket(t.id)
       }));
@@ -1221,6 +1219,21 @@ document.addEventListener('keydown', (e) => {
       for (const el of open) el.classList.add('hidden');
       state.lastFocus?.focus?.();
       return;
+    }
+  }
+  if (e.key === 'Tab') {
+    const scopes = $$('.modal-backdrop:not(.hidden)');
+    if (!palette.classList.contains('hidden')) scopes.push(palette);
+    const scope = scopes[scopes.length - 1];
+    if (scope) {
+      const focusables = $$('a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])', scope);
+      if (focusables.length) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || !scope.contains(active))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (active === last || !scope.contains(active))) { e.preventDefault(); first.focus(); }
+      }
     }
   }
   const tag = document.activeElement?.tagName ?? '';

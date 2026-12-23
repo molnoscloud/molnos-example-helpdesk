@@ -759,3 +759,6 @@ code { font-size: 0.85em; }
 }
 .tags-field input:focus { box-shadow: none; outline: none; border: 0; }
 @media (max-width: 600px) { .tags-field input { font-size: 16px; } }
+
+/* Full-width ticket back link */
+.ticket-back { margin-bottom: 0.65rem; }

@@ -291,7 +291,7 @@
           <input id="palette-input" type="text" placeholder="Jump to a view, type a ticket number, or search tickets…" autocomplete="off" spellcheck="false" aria-label="Command palette" />
           <kbd>esc</kbd>
         </div>
-        <ul id="palette-list" class="palette-list"></ul>
+        <ul id="palette-list" class="palette-list" role="listbox" aria-label="Results"></ul>
         <div class="palette-foot">
           <span><kbd>↑↓</kbd> navigate</span>
           <span><kbd>↵</kbd> open</span>
@@ -312,8 +312,8 @@
           </button>
         </div>
         <form id="new-ticket-form" class="modal-body new-ticket-form">
-          <input id="nt-subject" type="text" required maxlength="200" placeholder="Subject — e.g. “Printer on floor 2 won’t wake”" />
-          <textarea id="nt-body" required maxlength="5000" rows="5" placeholder="What happened? What did you expect? Attach anything that helps."></textarea>
+          <input id="nt-subject" type="text" required maxlength="200" placeholder="Subject — e.g. “Printer on floor 2 won’t wake”" aria-label="Subject" />
+          <textarea id="nt-body" required maxlength="5000" rows="5" placeholder="What happened? What did you expect? Attach anything that helps." aria-label="What happened?"></textarea>
           <div class="form-row">
             <div class="select-wrap">
               <select id="nt-priority" aria-label="Priority">
