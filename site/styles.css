@@ -783,3 +783,9 @@ html, body { overflow-x: clip; }
 .file-chip { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tag-chip { max-width: 100%; overflow-wrap: anywhere; }
 .bubble-head strong { min-width: 0; overflow-wrap: anywhere; }
+
+/* ───────────────────────── App shell: fixed viewport, internal scroll ───────────────────────── */
+
+#view-app { height: 100vh; height: 100dvh; overflow: hidden; }
+.main { min-width: 0; overflow-y: auto; }
+.queue-panel .ticket-list { overflow-x: clip; }

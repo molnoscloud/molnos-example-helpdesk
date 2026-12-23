@@ -83,7 +83,10 @@ const browser = await chromium.launch();
   await page.waitForTimeout(600);
   await page.click('#queue-tickets .ticket-item >> text=VPN drops');
   await page.waitForSelector('#reply-body', { timeout: 8000 });
-  await page.screenshot({ path: 'docs/admin-ticket-detail.png', fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 1560 });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'docs/admin-ticket-detail.png' });
+  await page.setViewportSize({ width: 1440, height: 940 });
 
   // Canned response manager (same view, one click away)
   await page.click('#manage-canned');
@@ -96,7 +99,10 @@ const browser = await chromium.launch();
   await page.click('.tab[data-tab="reports"]');
   await page.waitForSelector('.series-svg', { timeout: 10000 });
   await page.waitForTimeout(500);
-  await page.screenshot({ path: 'docs/admin-reports.png', fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 1240 });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'docs/admin-reports.png' });
+  await page.setViewportSize({ width: 1440, height: 940 });
 
   await page.click('.tab[data-tab="audit"]');
   await page.waitForFunction(() => document.querySelector('#audit-rows')?.innerText.includes('helpdesk.ticket'), { timeout: 8000 });
