@@ -399,7 +399,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
 
 .reply-box { border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; transition: box-shadow 0.2s, border-color 0.2s; background: var(--panel); }
 .reply-box:focus-within { border-color: #000; box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.18); }
-.reply-box textarea { border: 0; box-shadow: none; border-radius: 0; padding: 0.75rem 0.85rem; min-height: 5rem; resize: vertical; }
+.reply-box textarea { border: 0; box-shadow: none; border-radius: 0; padding: 0.75rem 0.85rem; min-height: 5rem; resize: vertical; width: 100%; }
 .reply-box textarea:focus { box-shadow: none; }
 .reply-tools {
   display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;
