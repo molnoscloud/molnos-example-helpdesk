@@ -640,7 +640,7 @@
     },
     "storage": {
       "helpdesk-attachments": {
-        "public": true
+        "public": false
       }
     },
     "sites": {

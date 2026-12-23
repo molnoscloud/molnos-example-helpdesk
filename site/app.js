@@ -2,6 +2,7 @@
 
 const API_BASE = window.location.origin;
 const APP_ID = 'helpdsk1';
+const ATTACHMENT_BUCKET = 'helpdesk-attachments';
 
 const FUNCTION_IDS = {
   setupStatus: 'htdsetup',
@@ -534,21 +535,48 @@ async function openTicket(id, context = state.tab) {
   }
 }
 
-function staffOptions(emails) {
+function staffOptions(emails, selected) {
   const me = api.userIdentity?.email;
-  const all = [...new Set([me, ...(emails ?? [])].filter(Boolean))];
+  // Always include the current assignee — even if no longer on the staff
+  // roster — so the select reflects reality instead of falling back to
+  // 'Unassigned'.
+  const all = [...new Set([selected, me, ...(emails ?? [])].filter(Boolean))];
   return all
-    .map((e) => `<option value="${escapeHtml(e)}">${escapeHtml(e)}${e === me ? ' (me)' : ''}</option>`)
+    .map((e) => `<option value="${escapeHtml(e)}" ${e === selected ? 'selected' : ''}>${escapeHtml(e)}${e === me ? ' (me)' : ''}</option>`)
     .join('');
 }
 
+// The bucket is private; the <a>/<img> carry data-key and get a short-lived
+// signed URL moments after render (signAttachments). Until then they point
+// nowhere — nothing leaks a usable URL up front.
 function attachmentHtml(attachment) {
-  const url = `${API_BASE}/storage/buckets/helpdesk-attachments/objects/${String(attachment.key).split('/').map(encodeURIComponent).join('/')}`;
+  const key = String(attachment.key ?? '');
+  const name = escapeHtml(attachment.name ?? 'attachment');
   const isImage = /^image\//.test(attachment.contentType ?? '');
   if (isImage) {
-    return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener"><img class="attachment-thumb" src="${escapeHtml(url)}" alt="${escapeHtml(attachment.name)}" loading="lazy" /></a>`;
+    return `<a class="attachment-thumb-link attachment-signable" data-key="${escapeHtml(key)}" target="_blank" rel="noopener"><img class="attachment-thumb" alt="${name}" loading="lazy" /></a>`;
   }
-  return `<a class="attachment-pill" href="${escapeHtml(url)}" target="_blank" rel="noopener">${icon('paperclip', '')}${escapeHtml(attachment.name)}</a>`;
+  return `<a class="attachment-pill attachment-signable" data-key="${escapeHtml(key)}" target="_blank" rel="noopener">${icon('paperclip', '')}${name}</a>`;
+}
+
+async function signAttachments(container) {
+  for (const el of container.querySelectorAll('.attachment-signable')) {
+    const key = el.getAttribute('data-key');
+    if (!key) continue;
+    try {
+      const path = key.split('/').map(encodeURIComponent).join('/');
+      const { url } = await api.request(`/storage/buckets/${ATTACHMENT_BUCKET}/objects/${path}/sign`, { method: 'POST', body: {} });
+      if (url) {
+        el.setAttribute('href', url);
+        const img = el.querySelector('img');
+        if (img) img.setAttribute('src', url);
+      }
+    } catch {
+      el.classList.add('attachment-failed');
+      el.removeAttribute('target');
+      el.setAttribute('title', 'Attachment unavailable');
+    }
+  }
 }
 
 async function renderTicketDetail(container, data, context = 'ticket') {
@@ -602,7 +630,7 @@ async function renderTicketDetail(container, data, context = 'ticket') {
         <div><label for="sb-assignee">Assignee</label>
           <div class="select-wrap"><select id="sb-assignee">
             <option value="" ${!ticket.assignee ? 'selected' : ''}>Unassigned</option>
-            ${staffOptions(staffEmails)}
+            ${staffOptions(staffEmails, ticket.assignee)}
           </select><svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
         </div>
         <div><label for="sb-priority">Priority</label>
@@ -710,6 +738,15 @@ async function renderTicketDetail(container, data, context = 'ticket') {
       </div>`;
     thread.appendChild(div);
   }
+  signAttachments(container).catch(() => { /* non-fatal — pills stay quiet */ });
+
+  // Land on the latest message: the internal scroller opens at scrollTop 0,
+  // which on phones clipped the fold right below the thread heading. Pin to
+  // the bottom now and again whenever an attachment thumb finishes loading.
+  const scroller = $('.detail-scroll', container);
+  const pinToBottom = () => { if (scroller) scroller.scrollTop = scroller.scrollHeight; };
+  pinToBottom();
+  if (scroller) scroller.addEventListener('load', (ev) => { if (ev.target?.tagName === 'IMG') pinToBottom(); }, true);
 
   // Wire composer state
   const replyBox = $('#reply-form', container);

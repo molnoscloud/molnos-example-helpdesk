@@ -435,6 +435,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
   color: var(--ink-soft); text-decoration: none; transition: border-color 0.15s, background 0.15s;
 }
 .attachment-pill:hover { border-color: var(--ink); background: var(--n-50); }
+.attachment-failed { opacity: 0.55; pointer-events: none; }
 .attachment-thumb { display: block; max-width: 180px; max-height: 120px; border-radius: 8px; border: 1px solid var(--line); }
 
 /* ───────────────────────── Composer ───────────────────────── */

@@ -21,7 +21,7 @@ const ALLOWED = new Map([
  * base `user` role holds no `storage.object.write`, and we do not want
  * per-user write grants on the bucket for an app every instance user can
  * sign into. The function is the gate — it validates size and content
- * type, stores under attachments/<uuid>/, and returns the public URL.
+ * type, and stores under attachments/<uuid>/.
  */
 export default async function handler(request, context) {
   const { storage } = context.bindings;
@@ -63,8 +63,9 @@ export default async function handler(request, context) {
     body: {
       key,
       name: safeName,
-      contentType,
-      url: `${config.apiBaseUrl}/storage/buckets/${config.attachmentBucket}/objects/${key.split('/').map(encodeURIComponent).join('/')}`
+      // No URL on purpose: the bucket is private. Viewers mint a
+      // short-lived signed URL per open (see the site's signAttachments).
+      contentType
     }
   };
 }
