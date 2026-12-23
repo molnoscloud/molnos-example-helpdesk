@@ -762,3 +762,11 @@ code { font-size: 0.85em; }
 
 /* Full-width ticket back link */
 .ticket-back { margin-bottom: 0.65rem; }
+
+/* Pagehead aligns with the centered content column, not the viewport edge */
+:root { --content-max: 78rem; }
+.content { max-width: var(--content-max); }
+.pagehead {
+  padding-left: max(1.5rem, calc((100% - var(--content-max)) / 2 + 1.5rem));
+  padding-right: max(1.5rem, calc((100% - var(--content-max)) / 2 + 1.5rem));
+}
