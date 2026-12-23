@@ -174,7 +174,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
 
 
 
-.fineprint { color: var(--faint); font-size: 0.75rem; margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.fineprint { color: var(--faint); font-size: 0.75rem; margin: 1.5rem -2.25rem -2.25rem; border-top: 1px solid var(--line); padding: 1rem 2.25rem 2.25rem; }
 .signin-note { min-height: 1.2em; color: var(--success-ink); font-size: 0.82rem; margin: 0.6rem 0 0; }
 
 
@@ -343,7 +343,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .queue-panel .ticket-list { overflow-y: auto; flex: 1; padding-right: 2px; margin: -2px; padding: 2px; }
 @media (max-width: 1080px) { .queue-panel { position: static; max-height: none; } }
 
-.filters { display: grid; gap: 0.55rem; margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); }
+.filters { display: grid; gap: 0.55rem; margin: 0 calc(-1 * var(--bleed)) 0.75rem; padding: 0 var(--bleed) 0.75rem; border-bottom: 1px solid var(--line); }
 .chip-row { display: flex; gap: 0.35rem; flex-wrap: wrap; }
 .chip {
   display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid var(--line-strong);
@@ -636,10 +636,10 @@ code { font-size: 0.85em; }
 }
 .modal-head h3 { margin: 0; font-size: 0.95rem; letter-spacing: -0.01em; }
 .modal-body { padding: 1rem 1.1rem; display: grid; gap: 0.6rem; }
-.modal-foot { display: flex; justify-content: flex-end; gap: 0.5rem; padding-top: 0.3rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
+.modal-foot { display: flex; justify-content: flex-end; gap: 0.5rem; border-top: 1px solid var(--line); margin: 0.3rem -1.1rem -1rem; padding: 0.75rem 1.1rem 1rem; }
 .icon-btn-light { color: var(--muted); }
 .icon-btn-light:hover { background: #f0f0f0; color: #000; }
-.canned-compose { display: grid; gap: 0.5rem; margin-top: 0.85rem; border-top: 1px solid var(--line); padding-top: 0.85rem; }
+.canned-compose { display: grid; gap: 0.5rem; border-top: 1px solid var(--line); margin: 0.85rem -1.1rem -1rem; padding: 0.85rem 1.1rem 1rem; }
 
 .crumb-link {
   background: transparent; border: 0; padding: 0.1rem 0.25rem; margin: -0.1rem -0.25rem;
@@ -804,7 +804,7 @@ html, body { overflow-x: clip; }
 }
 .ticket-side .quick-assign { padding: 0.2rem 0.55rem; font-size: 0.72rem; border-radius: 999px; }
 
-.customer-history { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0.55rem 0.1rem; margin-bottom: 0.85rem; }
+.customer-history { border-bottom: 1px solid var(--line); padding: 0.55rem var(--bleed) 0.6rem; margin: 0 calc(-1 * var(--bleed)) 0.85rem; }
 .customer-history strong { display: block; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.35rem; font-weight: 800; }
 .customer-history ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; max-height: 10rem; overflow-y: auto; }
 .customer-history li button {
