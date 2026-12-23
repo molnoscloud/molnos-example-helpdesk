@@ -574,7 +574,7 @@ async function renderTicketDetail(container, data, context = 'ticket') {
           </div>
           <h1>${escapeHtml(ticket.subject)}</h1>
           <div class="muted" style="display:flex;align-items:center;gap:.45rem">${avatar(ticket.requester, 'avatar avatar-xs')} opened by ${escapeHtml(ticket.requester)}, ${fmtDateLong(ticket.createdAt)}</div>
-          ${ticket.tags?.length ? `<div class="muted" style="margin-top:.3rem">Tags: ${ticket.tags.map(escapeHtml).join(', ')}</div>` : ''}
+          ${ticket.tags?.length ? `<div class="tag-row">${ticket.tags.map((t) => `<span class="tag-chip tag-chip-static">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
         </div>
       </div>
     </div>
