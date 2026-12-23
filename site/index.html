@@ -5,39 +5,76 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>MolnOS Helpdesk — serious support software, minus the SaaS bill</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%230f172a'/%3E%3Cpath d='M28 62V38l22 14 22-14v24' stroke='%23f59e0b' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Cpath d='M28 60V40l22 15 22-15v20' stroke='%23f59e0b' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <!-- ═══════════ Sign in ═══════════ -->
     <div id="view-signin" class="view hidden">
-      <div class="signin-wrap">
+      <div class="signin-stage">
         <div class="signin-card">
-          <div class="brand brand-lg">
-            <span class="brand-mark" aria-hidden="true"></span>
-            <span class="brand-name">MolnOS&nbsp;Helpdesk</span>
+          <div class="signin-hero">
+            <div class="brand brand-lg">
+              <svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0f172a"/><path d="M28 60V40l22 15 22-15v20" stroke="#f59e0b" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div>
+                <div class="brand-name">MolnOS Helpdesk</div>
+                <div class="brand-sub">by MolnOS</div>
+              </div>
+            </div>
+            <h1 class="hero-title">Serious support software,<br />minus the SaaS bill.</h1>
+            <p class="hero-copy">A complete helpdesk — SLA tracking, canned responses, internal notes, attachments, and an event-driven audit trail — running entirely on your own MolnOS instance. No third parties, no per-seat pricing, no data leaving your hardware.</p>
+            <ul class="hero-points">
+              <li>
+                <span class="hero-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                <span><strong>Your data never leaves</strong><br />AES-256 encryption at rest, your instance, your keys.</span>
+              </li>
+              <li>
+                <span class="hero-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                <span><strong>Real workflow, real metrics</strong><br />Open → pending → resolved → closed, with SLA attainment on every ticket.</span>
+              </li>
+              <li>
+                <span class="hero-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                <span><strong>Requesters, agents, admins</strong><br />One instance, your whole team, every permission enforced server-side.</span>
+              </li>
+            </ul>
+            <div class="hero-foot">
+              <span class="pill-dot"></span> Self-hosted on MolnOS&nbsp;2.x
+            </div>
           </div>
-          <p class="tagline">Serious support software — SLA tracking, canned responses, attachments, reporting — running entirely on your own MolnOS instance. No third-party anything.</p>
-          <form id="signin-form">
-            <label for="signin-email">Work email</label>
-            <input id="signin-email" type="email" required autocomplete="email" placeholder="you@example.com" />
-            <button type="submit" class="btn btn-primary btn-block" id="signin-submit">Email me a sign-in link</button>
-          </form>
-          <p id="signin-note" class="signin-note"></p>
-          <p class="fineprint">Access is limited to users of this MolnOS instance — ask your admin for an account. No self-signup.</p>
+          <div class="signin-panel">
+            <div class="signin-panel-inner">
+              <h2>Sign in</h2>
+              <p class="muted">Use the work email your admin created for you. We’ll email you a one-time link — no password to remember.</p>
+              <form id="signin-form">
+                <label for="signin-email">Work email</label>
+                <input id="signin-email" type="email" required autocomplete="email" placeholder="you@example.com" />
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="signin-submit">
+                  <span class="btn-label">Email me a sign-in link</span>
+                </button>
+              </form>
+              <p id="signin-note" class="signin-note" role="status"></p>
+              <p class="fineprint">Access is limited to users of this MolnOS instance — ask your admin for an account. No self-signup, ever.</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- ═══════════ First-run claim ═══════════ -->
     <div id="view-claim" class="view hidden">
-      <div class="signin-wrap">
-        <div class="signin-card">
-          <div class="brand brand-lg"><span class="brand-mark"></span><span class="brand-name">MolnOS&nbsp;Helpdesk</span></div>
+      <div class="claim-wrap">
+        <div class="claim-card">
+          <div class="brand brand-lg">
+            <svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0f172a"/><path d="M28 60V40l22 15 22-15v20" stroke="#f59e0b" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div>
+              <div class="brand-name">MolnOS Helpdesk</div>
+              <div class="brand-sub">First-run setup</div>
+            </div>
+          </div>
           <h2>This helpdesk has no administrator yet</h2>
-          <p class="muted">The first person to claim the install becomes its administrator. They can then promote agents and other admins.</p>
-          <button class="btn btn-primary btn-block" id="claim-admin-btn">Claim administrator seat</button>
-          <p id="claim-note" class="signin-note"></p>
+          <p class="muted">The first person to claim the install becomes its administrator. They can then promote agents and other admins, and nobody else can ever cut ahead of the queue.</p>
+          <button class="btn btn-primary btn-block btn-lg" id="claim-admin-btn">Claim administrator seat</button>
+          <p id="claim-note" class="signin-note" role="status"></p>
           <button class="btn btn-ghost btn-block" id="claim-signout">Sign out instead</button>
         </div>
       </div>
@@ -45,148 +82,247 @@
 
     <!-- ═══════════ App shell ═══════════ -->
     <div id="view-app" class="view hidden">
-      <header class="topbar">
-        <div class="topbar-inner">
-          <div class="brand">
-            <span class="brand-mark" aria-hidden="true"></span>
-            <span class="brand-name">MolnOS&nbsp;Helpdesk</span>
-          </div>
-          <nav class="tabs" id="tabs">
-            <button data-tab="my" class="tab">My requests</button>
-            <button data-tab="console" class="tab staff-only hidden">Console</button>
-            <button data-tab="reports" class="tab staff-only hidden">Reports</button>
-            <button data-tab="audit" class="tab staff-only hidden">Audit</button>
-            <button data-tab="staff" class="tab admin-only hidden">Staff</button>
-          </nav>
-          <div class="topbar-right">
-            <span id="who" class="who"></span>
-            <button id="signout" class="btn btn-ghost btn-sm">Sign out</button>
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <svg class="brand-logo brand-logo-sm" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#f59e0b"/><path d="M28 60V40l22 15 22-15v20" stroke="#0f172a" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="sidebar-brand-text">
+            <span class="sidebar-title">Helpdesk</span>
+            <span class="sidebar-sub">MolnOS</span>
           </div>
         </div>
-      </header>
 
-      <main class="content">
-        <!-- My requests -->
-        <section id="tab-my" class="tabpanel">
-          <div class="panel new-ticket-panel">
-            <div class="panel-head"><h2>New request</h2></div>
-            <form id="new-ticket-form" class="new-ticket-form">
-              <input id="nt-subject" type="text" required maxlength="200" placeholder="Subject — e.g. “Printer on floor 2 won’t wake”" />
-              <textarea id="nt-body" required maxlength="5000" rows="3" placeholder="What happened? What did you expect?"></textarea>
-              <div class="form-row">
-                <select id="nt-priority" aria-label="Priority">
-                  <option value="low">Low</option>
-                  <option value="normal" selected>Normal</option>
-                  <option value="high">High</option>
-                  <option value="urgent">Urgent</option>
-                </select>
-                <label class="attach-btn">
-                  <input id="nt-attachments" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,text/csv,application/zip" hidden />
-                  Attach files
-                </label>
-                <span id="nt-files" class="file-chips"></span>
-                <button type="submit" class="btn btn-primary" id="nt-submit">Submit request</button>
+        <button class="palette-trigger" id="open-palette" aria-label="Open command palette">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Search or jump to…</span>
+          <kbd>⌘K</kbd>
+        </button>
+
+        <nav class="sidebar-nav" id="tabs" aria-label="Primary">
+          <div class="nav-section">Workspace</div>
+          <button data-tab="my" class="tab nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            <span>My requests</span>
+          </button>
+          <div class="nav-section staff-only hidden">Console</div>
+          <button data-tab="console" class="tab nav-item staff-only hidden">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
+            <span>Queue</span>
+            <span class="nav-badge" id="queue-badge" hidden></span>
+          </button>
+          <button data-tab="reports" class="tab nav-item staff-only hidden">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Reports</span>
+          </button>
+          <button data-tab="audit" class="tab nav-item staff-only hidden">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Audit</span>
+          </button>
+          <div class="nav-section admin-only hidden">Administration</div>
+          <button data-tab="staff" class="tab nav-item admin-only hidden">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Staff</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="sidebar-user">
+            <span class="avatar avatar-sm" id="sidebar-avatar">–</span>
+            <span class="sidebar-user-meta">
+              <span id="sidebar-name" class="sidebar-user-name">…</span>
+              <span id="who" class="sidebar-user-email">…</span>
+            </span>
+            <button id="signout" class="icon-btn" title="Sign out" aria-label="Sign out">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+          </div>
+          <div class="powered">Powered by MolnOS&nbsp;2.x · AES-256 at rest</div>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="pagehead">
+          <div class="crumb"><span class="crumb-root">Helpdesk</span><span class="crumb-sep">/</span><span id="crumb-current">My requests</span></div>
+          <div class="pagehead-actions">
+            <button class="btn btn-ghost btn-sm" id="refresh-contextual" title="Refresh this view">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+            <button class="btn btn-primary btn-sm" id="quick-new">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              New ticket
+            </button>
+          </div>
+        </header>
+
+        <main class="content">
+          <!-- My requests -->
+          <section id="tab-my" class="tabpanel">
+            <div class="split-2">
+              <div class="panel new-ticket-panel">
+                <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>New request</h2></div>
+                <form id="new-ticket-form" class="new-ticket-form">
+                  <input id="nt-subject" type="text" required maxlength="200" placeholder="Subject — e.g. “Printer on floor 2 won’t wake”" />
+                  <textarea id="nt-body" required maxlength="5000" rows="4" placeholder="What happened? What did you expect? Attach anything that helps."></textarea>
+                  <div class="form-row">
+                    <div class="select-wrap">
+                      <select id="nt-priority" aria-label="Priority">
+                        <option value="low">Low priority</option>
+                        <option value="normal" selected>Normal priority</option>
+                        <option value="high">High priority</option>
+                        <option value="urgent">Urgent</option>
+                      </select>
+                      <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                    <label class="attach-btn">
+                      <input id="nt-attachments" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,text/csv,application/zip" hidden />
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
+                      Attach
+                    </label>
+                    <span id="nt-files" class="file-chips"></span>
+                    <button type="submit" class="btn btn-primary" id="nt-submit"><span class="btn-label">Submit request</span></button>
+                  </div>
+                </form>
+                <p id="nt-note" class="signin-note" role="status"></p>
               </div>
-            </form>
-            <p id="nt-note" class="signin-note"></p>
-          </div>
-          <div class="panel">
-            <div class="panel-head"><h2>My requests</h2><button class="btn btn-ghost btn-sm" id="refresh-my">Refresh</button></div>
-            <ul id="my-tickets" class="ticket-list"></ul>
-          </div>
-        </section>
+              <div class="panel recent-panel">
+                <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>My recent requests</h2><button class="btn btn-ghost btn-sm" id="refresh-my">Refresh</button></div>
+                <ul id="my-tickets" class="ticket-list"></ul>
+              </div>
+            </div>
+          </section>
 
-        <!-- Console (staff) -->
-        <section id="tab-console" class="tabpanel hidden">
-          <div class="console-layout">
-            <div class="panel queue-panel">
-              <div class="panel-head"><h2>Queue</h2><button class="btn btn-ghost btn-sm" id="refresh-queue">Refresh</button></div>
-              <div class="filters">
-                <div class="chip-row" id="status-chips">
-                  <button class="chip active" data-status="">All</button>
-                  <button class="chip" data-status="open">Open</button>
-                  <button class="chip" data-status="pending">Pending</button>
-                  <button class="chip" data-status="resolved">Resolved</button>
-                  <button class="chip" data-status="closed">Closed</button>
+          <!-- Console (staff) -->
+          <section id="tab-console" class="tabpanel hidden">
+            <div class="console-layout">
+              <div class="panel queue-panel">
+                <div class="panel-head panel-head-sticky"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>Queue</h2><button class="btn btn-ghost btn-sm" id="refresh-queue">Refresh</button></div>
+                <div class="filters">
+                  <div class="chip-row" id="status-chips">
+                    <button class="chip active" data-status="">All <span class="chip-count" id="count-all"></span></button>
+                    <button class="chip" data-status="open">Open <span class="chip-count" id="count-open"></span></button>
+                    <button class="chip" data-status="pending">Pending <span class="chip-count" id="count-pending"></span></button>
+                    <button class="chip" data-status="resolved">Resolved <span class="chip-count" id="count-resolved"></span></button>
+                    <button class="chip" data-status="closed">Closed <span class="chip-count" id="count-closed"></span></button>
+                  </div>
+                  <div class="filter-row">
+                    <div class="search-wrap">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                      <input id="q-search" type="search" placeholder="Search subject, body, requester, #1001…" aria-label="Search tickets" />
+                    </div>
+                    <div class="select-wrap">
+                      <select id="q-assignee" aria-label="Assignee">
+                        <option value="">Any assignee</option>
+                        <option value="me">Mine</option>
+                        <option value="unassigned">Unassigned</option>
+                      </select>
+                      <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                    <div class="select-wrap">
+                      <select id="q-priority" aria-label="Priority">
+                        <option value="">Any priority</option>
+                        <option value="urgent">Urgent</option>
+                        <option value="high">High</option>
+                        <option value="normal">Normal</option>
+                        <option value="low">Low</option>
+                      </select>
+                      <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                  </div>
                 </div>
-                <div class="filter-row">
-                  <input id="q-search" type="search" placeholder="Search subject, body, requester or #number…" />
-                  <select id="q-assignee">
-                    <option value="">Any assignee</option>
-                    <option value="me">Mine</option>
-                    <option value="unassigned">Unassigned</option>
-                  </select>
-                  <select id="q-priority">
-                    <option value="">Any priority</option>
-                    <option value="urgent">Urgent</option>
-                    <option value="high">High</option>
-                    <option value="normal">Normal</option>
-                    <option value="low">Low</option>
-                  </select>
+                <ul id="queue-tickets" class="ticket-list dense"></ul>
+              </div>
+              <div class="panel detail-panel" id="queue-detail">
+                <div class="empty-detail">
+                  <div class="empty-illustration">
+                    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="6" y="14" width="52" height="36" rx="6" stroke="#cbd5e1" stroke-width="2.5"/><path d="M6 26h52" stroke="#cbd5e1" stroke-width="2.5"/><circle cx="15" cy="20.5" r="1.6" fill="#f59e0b"/><circle cx="22" cy="20.5" r="1.6" fill="#e2e8f0"/><circle cx="29" cy="20.5" r="1.6" fill="#e2e8f0"/><path d="M16 39h24M16 33h14" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round"/></svg>
+                  </div>
+                  <h3>Pick a ticket from the queue</h3>
+                  <p class="muted">or press <kbd>⌘K</kbd> and type a ticket number.</p>
                 </div>
               </div>
-              <ul id="queue-tickets" class="ticket-list dense"></ul>
             </div>
-            <div class="panel detail-panel" id="queue-detail">
-              <div class="empty-detail">Pick a ticket from the queue.</div>
+          </section>
+
+          <!-- Ticket detail (full width) -->
+          <section id="tab-ticket" class="tabpanel hidden">
+            <div class="panel detail-panel" id="ticket-detail"></div>
+          </section>
+
+          <!-- Reports -->
+          <section id="tab-reports" class="tabpanel hidden">
+            <div class="panel">
+              <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reports</h2><button class="btn btn-ghost btn-sm" id="refresh-reports">Refresh</button></div>
+              <div id="reports-body" class="reports-body"></div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- Ticket detail (own overlay replacing panels for narrow screens) -->
-        <section id="tab-ticket" class="tabpanel hidden">
-          <div class="panel detail-panel" id="ticket-detail"></div>
-        </section>
-
-        <!-- Reports -->
-        <section id="tab-reports" class="tabpanel hidden">
-          <div class="panel">
-            <div class="panel-head"><h2>Reports</h2><button class="btn btn-ghost btn-sm" id="refresh-reports">Refresh</button></div>
-            <div id="reports-body" class="reports-body"></div>
-          </div>
-        </section>
-
-        <!-- Audit -->
-        <section id="tab-audit" class="tabpanel hidden">
-          <div class="panel">
-            <div class="panel-head"><h2>Audit trail <span class="muted">— event-driven, via the audit-sink function</span></h2><button class="btn btn-ghost btn-sm" id="refresh-audit">Refresh</button></div>
-            <div class="table-wrap">
-              <table class="table">
-                <thead><tr><th>When</th><th>Event</th><th>Ticket</th><th>Actor</th><th>Summary</th></tr></thead>
-                <tbody id="audit-rows"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- Staff administration -->
-        <section id="tab-staff" class="tabpanel hidden">
-          <div class="panel">
-            <div class="panel-head"><h2>Staff</h2></div>
-            <p class="muted">Agents see and work the queue. Admins additionally manage the roster and can remove agents — but nobody can remove the last admin.</p>
-            <div class="staff-grid">
-              <div>
-                <h3>Administrators</h3>
-                <ul id="staff-admins" class="staff-list"></ul>
-              </div>
-              <div>
-                <h3>Agents</h3>
-                <ul id="staff-agents" class="staff-list"></ul>
+          <!-- Audit -->
+          <section id="tab-audit" class="tabpanel hidden">
+            <div class="panel">
+              <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Audit trail</h2><button class="btn btn-ghost btn-sm" id="refresh-audit">Refresh</button></div>
+              <p class="muted audit-hint">Every state change emits a platform event; the <code>audit-sink</code> function writes it here. At-most-once by design.</p>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>When</th><th>Event</th><th>Ticket</th><th>Actor</th><th>Summary</th></tr></thead>
+                  <tbody id="audit-rows"></tbody>
+                </table>
               </div>
             </div>
-            <form id="staff-add-form" class="staff-add-form">
-              <input id="staff-add-email" type="email" required placeholder="colleague@example.com" />
-              <select id="staff-add-role">
-                <option value="agent">Agent</option>
-                <option value="admin">Administrator</option>
-              </select>
-              <button type="submit" class="btn btn-primary">Add to staff</button>
-            </form>
-            <p id="staff-note" class="signin-note"></p>
-          </div>
-        </section>
-      </main>
+          </section>
+
+          <!-- Staff administration -->
+          <section id="tab-staff" class="tabpanel hidden">
+            <div class="panel">
+              <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Staff</h2></div>
+              <p class="muted">Agents work the queue and see customer data. Admins additionally manage this roster — nobody can remove the last administrator.</p>
+              <div class="staff-grid">
+                <div class="staff-col">
+                  <div class="staff-col-head"><h3>Administrators</h3><span class="count-pill" id="admin-count">–</span></div>
+                  <ul id="staff-admins" class="staff-list"></ul>
+                </div>
+                <div class="staff-col">
+                  <div class="staff-col-head"><h3>Agents</h3><span class="count-pill" id="agent-count">–</span></div>
+                  <ul id="staff-agents" class="staff-list"></ul>
+                </div>
+              </div>
+              <form id="staff-add-form" class="staff-add-form">
+                <input id="staff-add-email" type="email" required placeholder="colleague@example.com" aria-label="Email to add" />
+                <div class="select-wrap">
+                  <select id="staff-add-role" aria-label="Role">
+                    <option value="agent">Agent</option>
+                    <option value="admin">Administrator</option>
+                  </select>
+                  <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <button type="submit" class="btn btn-primary">Add to staff</button>
+              </form>
+              <p id="staff-note" class="signin-note" role="status"></p>
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
+
+    <!-- ═══════════ Command palette ═══════════ -->
+    <div id="palette" class="palette hidden" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="palette-scrim" id="palette-scrim"></div>
+      <div class="palette-panel">
+        <div class="palette-input-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="palette-input" type="text" placeholder="Jump to a view, type a ticket number, or search tickets…" autocomplete="off" spellcheck="false" aria-label="Command palette" />
+          <kbd>esc</kbd>
+        </div>
+        <ul id="palette-list" class="palette-list"></ul>
+        <div class="palette-foot">
+          <span><kbd>↑↓</kbd> navigate</span>
+          <span><kbd>↵</kbd> open</span>
+          <span><kbd>g</kbd> then <kbd>q</kbd>/<kbd>r</kbd>/<kbd>a</kbd>/<kbd>s</kbd>/<kbd>m</kbd> jump views</span>
+          <span><kbd>c</kbd> new ticket</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
 
     <script src="app.js"></script>
   </body>

@@ -2,7 +2,6 @@
 
 const API_BASE = window.location.origin;
 const APP_ID = 'helpdsk1';
-const APP_NAME = 'MolnOS Helpdesk';
 
 const FUNCTION_IDS = {
   setupStatus: 'htdsetup',
@@ -22,15 +21,19 @@ const FUNCTION_IDS = {
   listAudit: 'htdaudit'
 };
 
+/* ───────────────────────── Tiny dom & format helpers ───────────────────────── */
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const escapeHtml = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString() : '—');
+const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+const fmtDateLong = (iso) => (iso ? new Date(iso).toLocaleString() : '—');
 const fmtDay = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '');
 const minutesAgo = (iso) => Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
 const fmtAge = (iso) => {
   const m = minutesAgo(iso);
+  if (m < 1) return 'just now';
   if (m < 60) return `${m}m`;
   if (m < 60 * 24) return `${Math.round(m / 60)}h`;
   return `${Math.round(m / (60 * 24))}d`;
@@ -40,6 +43,66 @@ const fmtMinutes = (mins) => {
   if (mins < 60) return `${Math.round(mins)}m`;
   if (mins < 60 * 24) return `${(mins / 60).toFixed(1)}h`;
   return `${(mins / (60 * 24)).toFixed(1)}d`;
+};
+
+const ICONS = {
+  inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>',
+  chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  check: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+  alert: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  paperclip: '<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/>'
+};
+const icon = (name, cls = '') =>
+  `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] ?? ''}</svg>`;
+
+const avatarHue = (email) => {
+  let h = 0;
+  for (const ch of String(email)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % 360;
+};
+const initialsOf = (email) => {
+  const local = String(email).split('@')[0] ?? '?';
+  const parts = local.split(/[._-]+/).filter(Boolean);
+  const head = (parts[0]?.[0] ?? '?').toUpperCase();
+  const tail = (parts.length > 1 ? parts.at(-1)?.[0] : parts[0]?.[1] ?? '').toUpperCase();
+  return `${head}${tail}`;
+};
+const avatar = (email, cls = 'avatar') => {
+  const hue = avatarHue(email);
+  return `<span class="${cls}" style="background: linear-gradient(135deg, hsl(${hue} 62% 55%), hsl(${(hue + 38) % 360} 62% 40%))" aria-hidden="true">${escapeHtml(initialsOf(email))}</span>`;
+};
+const shortEmail = (email) => escapeHtml(String(email).split('@')[0]);
+
+const TOAST_ICONS = { success: 'check', error: 'alert', info: 'info' };
+function toast(message, type = 'info') {
+  const host = $('#toasts');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `${icon(TOAST_ICONS[type] ?? 'info')}<span>${escapeHtml(message)}</span>`;
+  host.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(6px)';
+    setTimeout(() => el.remove(), 240);
+  }, 4200);
+}
+
+const skeletonRows = (n = 3) =>
+  Array.from({ length: n }, () => '<li class="skeleton" style="height:3.6rem;border-radius:12px;"></li>').join('');
+
+const slaChipFor = (ticket) => {
+  const openState = ticket.status === 'open' || ticket.status === 'pending';
+  if (!openState) return '';
+  const ageMin = minutesAgo(ticket.createdAt);
+  if (!ticket.firstAgentReplyAt && ageMin > 240) {
+    return '<span class="sla-chip breach">SLA at risk</span>';
+  }
+  return '';
 };
 
 /* ───────────────────────── API client ───────────────────────── */
@@ -144,7 +207,6 @@ class API {
     return this.userIdentity;
   }
 
-  /** Invoke an app function. Payload → POST; no payload → GET (optionally with query). */
   async run(name, payload, query) {
     const id = FUNCTION_IDS[name];
     if (!id) throw new Error(`Unknown function ${name}`);
@@ -175,7 +237,7 @@ class API {
 
 const api = new API();
 
-/* ───────────────────────── View plumbing ───────────────────────── */
+/* ───────────────────────── View plumbing & chrome ───────────────────────── */
 
 const views = ['view-signin', 'view-claim', 'view-app'];
 function showView(id) {
@@ -183,58 +245,104 @@ function showView(id) {
 }
 
 const TABS = ['my', 'console', 'reports', 'audit', 'staff', 'ticket'];
+const CRUMBS = {
+  my: 'My requests',
+  console: 'Queue',
+  reports: 'Reports',
+  audit: 'Audit',
+  staff: 'Staff',
+  ticket: 'Ticket'
+};
+
 function switchTab(name) {
   for (const t of TABS) {
     const panel = $(`#tab-${t}`);
     if (panel) panel.classList.toggle('hidden', t !== name);
   }
   $$('.tab').forEach((el) => el.classList.toggle('active', el.dataset.tab === name));
+  const crumb = $('#crumb-current');
+  if (crumb) crumb.textContent = CRUMBS[name] ?? 'Helpdesk';
   state.tab = name;
   if (name === 'my') loadMyTickets();
   else if (name === 'console') loadQueue();
   else if (name === 'reports') loadReports();
   else if (name === 'audit') loadAudit();
   else if (name === 'staff') loadStaff();
+  closePalette();
 }
 
 const state = {
   tab: 'my',
-  queue: { status: '', q: '', assignee: '', priority: '' },
-  currentTicketId: null
+  queue: { status: '', q: '', assignee: '', priority: '' }
 };
+
+const LOADED = { my: loadMyTickets, console: loadQueue, reports: loadReports, audit: loadAudit, staff: loadStaff };
 
 function paintRoleChrome() {
   $$('.staff-only').forEach((el) => el.classList.toggle('hidden', !api.isStaff));
   $$('.admin-only').forEach((el) => el.classList.toggle('hidden', !api.isAdmin));
-  $('#who').textContent = api.userIdentity?.email ?? '';
+  const email = api.userIdentity?.email ?? '';
+  const name = api.userIdentity?.name || email.split('@')[0];
+  $('#sidebar-name').textContent = name;
+  $('#who').textContent = email;
+  $('#sidebar-avatar').outerHTML = avatar(email, 'avatar avatar-sm').replace('class="avatar avatar-sm"', 'id="sidebar-avatar" class="avatar avatar-sm"');
 }
 
-/* ───────────────────────── Ticket rendering helpers ───────────────────────── */
+async function refreshCounts() {
+  if (!api.isStaff) return;
+  const counts = {};
+  await Promise.all(
+    ['open', 'pending', 'resolved', 'closed'].map(async (s) => {
+      try {
+        const d = await api.run('listTickets', null, { status: s, countOnly: '1' });
+        counts[s] = d.total ?? 0;
+      } catch {
+        counts[s] = null;
+      }
+    })
+  );
+  let total = 0;
+  for (const s of ['open', 'pending', 'resolved', 'closed']) {
+    const el = $(`#count-${s}`);
+    if (el) el.textContent = counts[s] ?? '';
+    if (counts[s]) total += counts[s];
+  }
+  const all = $('#count-all');
+  if (all) all.textContent = total || '';
+  const badge = $('#queue-badge');
+  const hot = (counts.open ?? 0) + (counts.pending ?? 0);
+  if (badge) {
+    badge.hidden = hot === 0;
+    badge.textContent = hot > 99 ? '99+' : String(hot);
+  }
+}
+/* ───────────────────────── Ticket rendering ───────────────────────── */
 
 function ticketItem(ticket, onSelect) {
   const li = document.createElement('li');
   li.className = 'ticket-item';
   li.tabIndex = 0;
+  li.setAttribute('role', 'button');
   li.innerHTML = `
     <span class="ticket-num">#${ticket.number}</span>
     <span class="ticket-subject">${escapeHtml(ticket.subject)}</span>
-    <span class="ticket-meta">${escapeHtml(ticket.requester)} · updated ${fmtAge(ticket.updatedAt)} ago · ${ticket.replyCount ?? 0} repl${ticket.replyCount === 1 ? 'y' : 'ies'}</span>
+    <span class="ticket-meta">${avatar(ticket.requester, 'avatar avatar-xs')}<span>${shortEmail(ticket.requester)}</span><span aria-hidden="true">·</span><span>updated ${fmtAge(ticket.updatedAt)}</span><span aria-hidden="true">·</span><span>${ticket.replyCount ?? 0} repl${ticket.replyCount === 1 ? 'y' : 'ies'}</span></span>
     <span class="ticket-side">
       <span class="badge ${escapeHtml(ticket.status)}">${escapeHtml(ticket.status)}</span>
       <span class="priority ${escapeHtml(ticket.priority)}">${escapeHtml(ticket.priority)}</span>
+      ${slaChipFor(ticket)}
     </span>`;
   li.addEventListener('click', onSelect);
-  li.addEventListener('keydown', (e) => { if (e.key === 'Enter') onSelect(); });
+  li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(); } });
   return li;
 }
 
-function emptyList(container, text) {
-  container.innerHTML = `<li class="empty-state">${escapeHtml(text)}</li>`;
-}
-
-function renderTicketList(container, tickets, onSelect, emptyText) {
+function renderTicketList(container, tickets, onSelect, emptyHtml) {
   container.innerHTML = '';
-  if (!tickets.length) return emptyList(container, emptyText);
+  if (!tickets.length) {
+    container.innerHTML = `<li class="empty-state">${emptyHtml}</li>`;
+    return;
+  }
   for (const ticket of tickets) container.appendChild(ticketItem(ticket, () => onSelect(ticket.id)));
 }
 
@@ -257,14 +365,16 @@ $('#nt-attachments').addEventListener('change', (e) => {
 $('#new-ticket-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const submit = $('#nt-submit');
+  const label = $('.btn-label', submit);
   submit.disabled = true;
+  if (label) label.textContent = 'Submitting…';
   $('#nt-note').textContent = '';
   try {
     const attachments = [];
     for (const file of pendingNewAttachments) {
       attachments.push(await uploadFile(file));
     }
-    const { id, number } = await api.run('createTicket', {
+    const { number } = await api.run('createTicket', {
       subject: $('#nt-subject').value,
       body: $('#nt-body').value,
       priority: $('#nt-priority').value,
@@ -275,12 +385,15 @@ $('#new-ticket-form').addEventListener('submit', async (e) => {
     $('#nt-priority').value = 'normal';
     pendingNewAttachments.length = 0;
     renderFileChips();
-    $('#nt-note').textContent = `Request #${number} submitted. It appears below — an agent will get to it here.`;
+    $('#nt-note').textContent = '';
+    toast(`Request #${number} submitted`, 'success');
     await loadMyTickets();
+    refreshCounts();
   } catch (error) {
-    $('#nt-note').textContent = error.message || 'Could not create the ticket.';
+    toast(error.message || 'Could not create the ticket.', 'error');
   } finally {
     submit.disabled = false;
+    if (label) label.textContent = 'Submit request';
   }
 });
 
@@ -301,10 +414,15 @@ async function uploadFile(file) {
 
 async function loadMyTickets() {
   const list = $('#my-tickets');
-  list.innerHTML = '<li class="empty-state">Loading…</li>';
+  list.innerHTML = skeletonRows(3);
   try {
     const data = await api.run('listTickets');
-    renderTicketList(list, data.tickets ?? [], (id) => openTicket(id), 'No requests yet. File your first one above.');
+    renderTicketList(
+      list,
+      data.tickets ?? [],
+      (id) => openTicket(id),
+      `<div class="empty-illustration">${icon('inbox')}</div><strong>No requests yet</strong><br/><span class="muted">File your first one — it usually takes under a minute.</span>`
+    );
   } catch (error) {
     list.innerHTML = `<li class="empty-state">Failed to load: ${escapeHtml(error.message)}</li>`;
   }
@@ -330,10 +448,10 @@ $('#status-chips').addEventListener('click', (e) => {
   $$('#status-chips .chip').forEach((el) => el.classList.toggle('active', el === btn));
   loadQueue();
 });
-$('#q-search').addEventListener('input', debounce(() => { state.queue.q = $('#q-search').value.trim(); loadQueue(); }, 300));
+$('#q-search').addEventListener('input', debounce(() => { state.queue.q = $('#q-search').value.trim(); loadQueue(); }, 280));
 $('#q-assignee').addEventListener('change', () => { state.queue.assignee = $('#q-assignee').value; loadQueue(); });
 $('#q-priority').addEventListener('change', () => { state.queue.priority = $('#q-priority').value; loadQueue(); });
-$('#refresh-queue').addEventListener('click', loadQueue);
+$('#refresh-queue').addEventListener('click', () => { loadQueue(); refreshCounts(); });
 
 function debounce(fn, ms) {
   let t;
@@ -342,10 +460,18 @@ function debounce(fn, ms) {
 
 async function loadQueue() {
   const list = $('#queue-tickets');
-  list.innerHTML = '<li class="empty-state">Loading…</li>';
+  list.innerHTML = skeletonRows(5);
   try {
     const data = await api.run('listTickets', null, queueQuery());
-    renderTicketList(list, data.tickets ?? [], (id) => openTicket(id, 'queue'), 'Nothing matches. Enjoy the quiet.');
+    renderTicketList(
+      list,
+      data.tickets ?? [],
+      (id) => openTicket(id, 'queue'),
+      state.queue.status || state.queue.q || state.queue.priority || state.queue.assignee
+        ? `<div class="empty-illustration">${icon('check')}</div><strong>Nothing matches</strong><br/><span class="muted">Loosen a filter or clear the search.</span>`
+        : `<div class="empty-illustration">${icon('check')}</div><strong>All clear</strong><br/><span class="muted">Every ticket is handled. Enjoy the quiet.</span>`
+    );
+    refreshCounts();
   } catch (error) {
     list.innerHTML = `<li class="empty-state">Failed to load: ${escapeHtml(error.message)}</li>`;
   }
@@ -353,15 +479,14 @@ async function loadQueue() {
 /* ───────────────────────── Ticket detail ───────────────────────── */
 
 async function openTicket(id, context = state.tab) {
-  state.currentTicketId = id;
   const target = context === 'queue' ? $('#queue-detail') : $('#tab-ticket .panel');
   if (context !== 'queue') switchTabPanel('ticket');
-  target.innerHTML = '<div class="empty-detail">Loading ticket…</div>';
+  target.innerHTML = `<div class="empty-detail"><div class="skeleton" style="width:70%;height:1.4rem;margin:0 auto .6rem"></div><div class="skeleton" style="width:45%;height:.9rem;margin:0 auto"></div></div>`;
   try {
     const data = await api.run('getTicket', { id });
     renderTicketDetail(target, data);
   } catch (error) {
-    target.innerHTML = `<div class="empty-detail">${escapeHtml(error.message)}</div>`;
+    target.innerHTML = `<div class="empty-detail"><div class="empty-illustration">${icon('alert')}</div><h3>Couldn’t open that ticket</h3><p class="muted">${escapeHtml(error.message)}</p></div>`;
   }
 }
 
@@ -371,13 +496,26 @@ function switchTabPanel(name) {
     if (panel) panel.classList.toggle('hidden', t !== name);
   }
   $$('.tab').forEach((el) => el.classList.toggle('active', el.dataset.tab === name));
+  const crumb = $('#crumb-current');
+  if (crumb) crumb.textContent = CRUMBS[name] ?? 'Helpdesk';
   state.tab = name;
 }
 
 function staffOptions(emails) {
   const me = api.userIdentity?.email;
   const all = [...new Set([me, ...(emails ?? [])].filter(Boolean))];
-  return all.map((e) => `<option value="${escapeHtml(e)}">${escapeHtml(e)}${e === me ? ' (me)' : ''}</option>`).join('');
+  return all
+    .map((e) => `<option value="${escapeHtml(e)}">${escapeHtml(e)}${e === me ? ' (me)' : ''}</option>`)
+    .join('');
+}
+
+function attachmentHtml(attachment) {
+  const url = `${API_BASE}/storage/buckets/helpdesk-attachments/objects/${String(attachment.key).split('/').map(encodeURIComponent).join('/')}`;
+  const isImage = /^image\//.test(attachment.contentType ?? '');
+  if (isImage) {
+    return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener"><img class="attachment-thumb" src="${escapeHtml(url)}" alt="${escapeHtml(attachment.name)}" loading="lazy" /></a>`;
+  }
+  return `<a class="attachment-pill" href="${escapeHtml(url)}" target="_blank" rel="noopener">${icon('paperclip', '')}${escapeHtml(attachment.name)}</a>`;
 }
 
 async function renderTicketDetail(container, data) {
@@ -387,7 +525,6 @@ async function renderTicketDetail(container, data) {
   const canStaff = iAmStaff;
   const canRequesterClose = !iAmStaff && ticket.requester === myEmail && ['open', 'pending'].includes(ticket.status);
 
-  // Staff need the roster for the assignee dropdown and the canned list.
   let staffEmails = [];
   let canned = [];
   if (canStaff) {
@@ -401,81 +538,85 @@ async function renderTicketDetail(container, data) {
     } catch { /* non-fatal */ }
   }
 
-  const attachmentsHtml = (list) =>
-    (list ?? [])
-      .map(
-        (a) =>
-          `<a href="${API_BASE}/storage/buckets/helpdesk-attachments/objects/${escapeHtml(
-            String(a.key).split('/').map(encodeURIComponent).join('/')
-          )}" target="_blank" rel="noopener">📎 ${escapeHtml(a.name)}</a>`
-      )
-      .join('');
-
   container.innerHTML = `
     <div class="ticket-head">
-      <div class="badges">
-        <span class="ticket-num">#${ticket.number}</span>
-        <span class="badge ${escapeHtml(ticket.status)}">${escapeHtml(ticket.status)}</span>
-        <span class="priority ${escapeHtml(ticket.priority)}">${escapeHtml(ticket.priority)}</span>
-        ${ticket.assignee ? `<span class="muted">assigned to <strong>${escapeHtml(ticket.assignee)}</strong></span>` : '<span class="muted">unassigned</span>'}
+      <div class="crumb-mini">${canStaff ? 'Queue' : 'My requests'} <span aria-hidden="true">/</span> Ticket #${ticket.number}</div>
+      <div class="ticket-head-row">
+        <div>
+          <div class="badges">
+            <span class="ticket-num" style="font-size:.85rem">#${ticket.number}</span>
+            <span class="badge ${escapeHtml(ticket.status)}">${escapeHtml(ticket.status)}</span>
+            <span class="priority ${escapeHtml(ticket.priority)}">${escapeHtml(ticket.priority)}</span>
+            ${slaChipFor(ticket)}
+            ${ticket.assignee ? `<span class="muted">assigned to <strong>${shortEmail(ticket.assignee)}</strong></span>` : '<span class="muted">unassigned</span>'}
+          </div>
+          <h1>${escapeHtml(ticket.subject)}</h1>
+          <div class="muted" style="display:flex;align-items:center;gap:.45rem">${avatar(ticket.requester, 'avatar avatar-xs')} opened by ${escapeHtml(ticket.requester)} · ${fmtDateLong(ticket.createdAt)}</div>
+          ${ticket.tags?.length ? `<div class="muted" style="margin-top:.3rem">Tags: ${ticket.tags.map(escapeHtml).join(', ')}</div>` : ''}
+        </div>
       </div>
-      <h1>${escapeHtml(ticket.subject)}</h1>
-      <div class="muted">Opened by ${escapeHtml(ticket.requester)} · ${fmtDate(ticket.createdAt)}</div>
-      ${ticket.tags?.length ? `<div class="muted">Tags: ${ticket.tags.map(escapeHtml).join(', ')}</div>` : ''}
     </div>
     <div class="thread" id="thread"></div>
     <form class="reply-box" id="reply-form">
-      <textarea id="reply-body" rows="3" required maxlength="5000" placeholder="${canStaff ? 'Reply to the customer, or check “internal note” for a staff-only note' : 'Add a comment…'}"></textarea>
+      <textarea id="reply-body" rows="3" required maxlength="5000" placeholder="${canStaff ? 'Reply to the customer, or flip to an internal note' : 'Add a comment…'}"></textarea>
       <div class="reply-tools">
         ${canStaff ? `
-          <label class="internal-toggle"><input type="checkbox" id="reply-internal" /> Internal note (staff only)</label>
+          <label class="switch" title="Internal notes are only visible to staff">
+            <input type="checkbox" id="reply-internal" />
+            <span class="switch-track"></span>
+            Internal note
+          </label>
           <div class="canned-picker">
-            <select id="canned-select" aria-label="Insert canned response">
-              <option value="">Insert canned response…</option>
-              ${canned.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join('')}
-            </select>
+            <div class="select-wrap">
+              <select id="canned-select" aria-label="Insert canned response">
+                <option value="">Insert canned response…</option>
+                ${canned.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join('')}
+              </select>
+              <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
             <button type="button" class="btn btn-ghost btn-sm" id="manage-canned">Manage</button>
           </div>` : ''}
         <label class="attach-btn">
           <input id="reply-attachments" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,text/csv,application/zip" hidden />
-          Attach files
+          ${icon('paperclip')} Attach
         </label>
         <span id="reply-files" class="file-chips"></span>
-        <button type="submit" class="btn btn-primary" id="reply-submit">${canStaff ? 'Send' : 'Comment'}</button>
+        <span class="muted" style="font-size:.72rem;margin-left:auto">⏎ send · ⇧⏎ newline</span>
+        <button type="submit" class="btn btn-primary" id="reply-submit"><span class="btn-label">${canStaff ? 'Send' : 'Comment'}</span></button>
       </div>
       <div id="canned-editor" class="canned-editor hidden"></div>
-      <p id="reply-note" class="signin-note"></p>
+      <p id="reply-note" class="signin-note" role="status" style="padding:0 .15rem .35rem"></p>
     </form>
     ${canStaff ? `
-      <div class="sidebar">
-        <div><label>Status</label>
-          <select id="sb-status">${['open','pending','resolved','closed'].map((s) => `<option value="${s}" ${s === ticket.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <div class="sidebar-card">
+        <div><label for="sb-status">Status</label>
+          <div class="select-wrap"><select id="sb-status">${['open','pending','resolved','closed'].map((s) => `<option value="${s}" ${s === ticket.status ? 'selected' : ''}>${s}</option>`).join('')}</select><svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
         </div>
-        <div><label>Assignee</label>
-          <select id="sb-assignee">
+        <div><label for="sb-assignee">Assignee</label>
+          <div class="select-wrap"><select id="sb-assignee">
             <option value="" ${!ticket.assignee ? 'selected' : ''}>Unassigned</option>
             <option value="me">Me</option>
             ${staffOptions(staffEmails)}
-          </select>
+          </select><svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
         </div>
-        <div><label>Priority</label>
-          <select id="sb-priority">${['low','normal','high','urgent'].map((p) => `<option value="${p}" ${p === ticket.priority ? 'selected' : ''}>${p}</option>`).join('')}</select>
+        <div><label for="sb-priority">Priority</label>
+          <div class="select-wrap"><select id="sb-priority">${['low','normal','high','urgent'].map((p) => `<option value="${p}" ${p === ticket.priority ? 'selected' : ''}>${p}</option>`).join('')}</select><svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
         </div>
-        <div><label>Tags (comma-separated)</label>
-          <input id="sb-tags" type="text" value="${escapeHtml((ticket.tags ?? []).join(', '))}" maxlength="200" />
+        <div><label for="sb-tags">Tags</label>
+          <input id="sb-tags" type="text" value="${escapeHtml((ticket.tags ?? []).join(', '))}" maxlength="200" placeholder="printer, floor-2" />
         </div>
-        <div><label>&nbsp;</label><button class="btn btn-primary" id="sb-apply">Apply changes</button></div>
+        <div style="align-self:end"><button class="btn btn-primary" id="sb-apply">Apply changes</button></div>
       </div>` : canRequesterClose ? `
-      <div class="sidebar">
-        <div><label>&nbsp;</label><button class="btn btn-ghost" id="requester-resolve">Mark resolved</button></div>
-        <div><label>&nbsp;</label><button class="btn btn-ghost" id="requester-close">Close ticket</button></div>
+      <div class="sidebar-card">
+        <div style="grid-column:1/-1"><span class="muted">This request is with our team. You can close it any time if it doesn’t fit anymore.</span></div>
+        <div><button class="btn btn-ghost" id="requester-resolve">Mark resolved</button></div>
+        <div><button class="btn btn-ghost" id="requester-close">Close ticket</button></div>
       </div>` : ''}
     <div class="timeline">
-      <strong>Timeline</strong>
-      <ul>${activity.map((a) => `<li>${fmtDate(a.createdAt)} — ${escapeHtml(a.summary)} <span class="muted">(${escapeHtml(a.actor)})</span></li>`).join('')}</ul>
+      <strong>Activity</strong>
+      <ul>${activity.map((a) => `<li>${escapeHtml(a.summary)} <span class="muted">· ${fmtDate(a.createdAt)} · ${escapeHtml(a.actor)}</span></li>`).join('')}</ul>
     </div>`;
 
-  // Thread
   const thread = $('#thread', container);
   const everything = [
     { kind: 'body', at: ticket.createdAt, author: ticket.requester, role: 'requester', body: ticket.body, attachments: ticket.attachments, internal: false },
@@ -486,13 +627,27 @@ async function renderTicketDetail(container, data) {
     const div = document.createElement('div');
     div.className = ['bubble', isMine ? 'mine' : '', entry.role === 'agent' ? 'agent' : '', entry.internal ? 'internal' : ''].filter(Boolean).join(' ');
     div.innerHTML = `
-      <div class="bubble-head"><strong>${escapeHtml(entry.author)}</strong><span>${fmtDate(entry.at)}</span>${entry.internal ? '<span class="badge pending">internal</span>' : ''}</div>
-      <div class="bubble-body">${escapeHtml(entry.body)}</div>
-      <div class="bubble-attachments">${attachmentsHtml(entry.attachments)}</div>`;
+      ${avatar(entry.author, 'avatar')}
+      <div class="bubble-main">
+        <div class="bubble-head"><strong>${escapeHtml(entry.author)}</strong><span>${fmtDate(entry.at)}</span>${entry.internal ? '<span class="badge pending">Internal note</span>' : entry.role === 'agent' ? '<span class="badge resolved" style="background:var(--resolved-soft);color:var(--resolved)">Agent</span>' : ''}</div>
+        <div class="bubble-body">${escapeHtml(entry.body)}</div>
+        <div class="bubble-attachments">${(entry.attachments ?? []).map(attachmentHtml).join('')}</div>
+      </div>`;
     thread.appendChild(div);
   }
 
-  // Reply attachments
+  // Wire composer state
+  const replyBox = $('#reply-form', container);
+  const internalToggle = $('#reply-internal', container);
+  if (internalToggle) {
+    internalToggle.addEventListener('change', () => {
+      replyBox.classList.toggle('internal-mode', internalToggle.checked);
+      $('#reply-body', container).placeholder = internalToggle.checked
+        ? 'Staff-only note — the customer never sees this…'
+        : 'Reply to the customer…';
+    });
+  }
+
   const replyAttachments = [];
   const replyFilesHost = $('#reply-files', container);
   $('#reply-attachments', container).addEventListener('change', (e) => {
@@ -501,23 +656,37 @@ async function renderTicketDetail(container, data) {
     e.target.value = '';
   });
 
+  // Enter-to-send (Shift+Enter for a newline)
+  $('#reply-body', container).addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      replyBox.requestSubmit();
+    }
+  });
+
   // Canned picker
   if (canStaff) {
     $('#canned-select', container).addEventListener('change', (e) => {
       const id = e.target.value;
       if (!id) return;
       const c = canned.find((x) => x.id === id);
-      if (c) $('#reply-body', container).value += ($('#reply-body', container).value ? '\n\n' : '') + c.body;
+      if (c) {
+        const body = $('#reply-body', container);
+        body.value += (body.value ? '\n\n' : '') + c.body;
+        body.focus();
+      }
       e.target.value = '';
     });
     $('#manage-canned', container).addEventListener('click', () => toggleCannedEditor(container, canned));
   }
 
   // Reply submit
-  $('#reply-form', container).addEventListener('submit', async (e) => {
+  replyBox.addEventListener('submit', async (e) => {
     e.preventDefault();
     const button = $('#reply-submit', container);
+    const label = $('.btn-label', button);
     button.disabled = true;
+    if (label) label.textContent = internalToggle?.checked ? 'Adding…' : 'Sending…';
     $('#reply-note', container).textContent = '';
     try {
       const attachments = [];
@@ -528,11 +697,15 @@ async function renderTicketDetail(container, data) {
         internal: canStaff ? $('#reply-internal', container).checked : false,
         attachments
       });
+      toast(internalToggle?.checked ? 'Note added' : 'Reply sent', 'success');
       await openTicket(ticket.id, state.tab === 'console' ? 'queue' : 'ticket');
       if (state.tab === 'console') loadQueue();
+      refreshCounts();
     } catch (error) {
-      $('#reply-note', container).textContent = error.message || 'Could not send the reply.';
+      $('#reply-note', container).textContent = error.message || 'Could not send.';
+      toast(error.message || 'Could not send the reply.', 'error');
       button.disabled = false;
+      if (label) label.textContent = 'Send';
     }
   });
 
@@ -550,16 +723,17 @@ async function renderTicketDetail(container, data) {
           priority: $('#sb-priority', container).value,
           tags: $('#sb-tags', container).value.split(',').map((t) => t.trim()).filter(Boolean)
         });
+        toast('Ticket updated', 'success');
         await openTicket(ticket.id, 'queue');
         loadQueue();
+        refreshCounts();
       } catch (error) {
-        alert(error.message || 'Could not apply changes');
+        toast(error.message || 'Could not apply changes', 'error');
         sbApply.disabled = false;
       }
     });
   }
 
-  // Requester quick actions
   const reqResolve = $('#requester-resolve', container);
   if (reqResolve) reqResolve.addEventListener('click', () => requesterSetStatus(ticket.id, 'resolved'));
   const reqClose = $('#requester-close', container);
@@ -569,24 +743,28 @@ async function renderTicketDetail(container, data) {
 async function requesterSetStatus(ticketId, status) {
   try {
     await api.run('updateTicket', { ticketId, status });
+    toast(`Ticket marked ${status}`, 'success');
     await openTicket(ticketId, 'ticket');
+    loadMyTickets();
   } catch (error) {
-    alert(error.message || 'Could not update the ticket');
+    toast(error.message || 'Could not update the ticket', 'error');
   }
 }
+/* ───────────────────────── Canned responses ───────────────────────── */
 
 function toggleCannedEditor(container, canned) {
   const host = $('#canned-editor', container);
   if (!host.classList.contains('hidden')) { host.classList.add('hidden'); return; }
-  host.innerHTML = `
-    <strong>Manage canned responses</strong>
-    <ul id="canned-list" class="staff-list">
-      ${canned.map((c) => `<li><span>${escapeHtml(c.title)}</span><span><button class="btn btn-ghost btn-sm" data-edit="${escapeHtml(c.id)}">Edit</button> <button class="btn btn-danger btn-sm" data-del="${escapeHtml(c.id)}">Delete</button></span></li>`).join('')}
-    </ul>
-    <input id="canned-title" type="text" placeholder="Title" maxlength="80" />
-    <textarea id="canned-body" rows="2" placeholder="Response text" maxlength="4000"></textarea>
-    <div><button class="btn btn-primary btn-sm" id="canned-save">Save response</button> <span id="canned-note" class="muted"></span></div>`;
   host.classList.remove('hidden');
+  host.style.cssText += 'display:grid;gap:.5rem;border:1px dashed var(--line-strong);border-radius:12px;padding:.75rem;margin:.75rem;background:var(--panel-soft)';
+  host.innerHTML = `
+    <strong style="font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)">Manage canned responses</strong>
+    <ul id="canned-list" class="staff-list" style="margin:0">
+      ${canned.length ? canned.map((c) => `<li><span class="staff-member-email">${escapeHtml(c.title)}</span><span style="display:flex;gap:.4rem"><button class="btn btn-ghost btn-sm" data-edit="${escapeHtml(c.id)}">Edit</button><button class="btn btn-danger btn-sm" data-del="${escapeHtml(c.id)}">Delete</button></span></li>`).join('') : '<li class="muted">None yet.</li>'}
+    </ul>
+    <input id="canned-title" type="text" placeholder="Title" maxlength="80" aria-label="Canned response title" />
+    <textarea id="canned-body" rows="2" placeholder="Response text" maxlength="4000" aria-label="Canned response body"></textarea>
+    <div style="display:flex;gap:.5rem;align-items:center"><button class="btn btn-primary btn-sm" id="canned-save">Save response</button><span id="canned-note" class="muted" style="font-size:.78rem"></span></div>`;
   let editingId = null;
   host.addEventListener('click', async (e) => {
     const editId = e.target.closest('[data-edit]')?.dataset.edit;
@@ -594,60 +772,109 @@ function toggleCannedEditor(container, canned) {
     if (editId) {
       const c = canned.find((x) => x.id === editId);
       if (c) { editingId = c.id; $('#canned-title', host).value = c.title; $('#canned-body', host).value = c.body; }
-    } else if (delId) {
-      await api.run('deleteCanned', { id: delId });
-      $('#manage-canned', container).click(); // close
-      $('#manage-canned', container).click(); // reopen with fresh list
-    } else if (e.target.closest('#canned-save')) {
-      await api.run('saveCanned', { id: editingId ?? undefined, title: $('#canned-title', host).value, body: $('#canned-body', host).value });
-      $('#canned-note', host).textContent = 'Saved.';
+      return;
+    }
+    if (delId) {
+      try {
+        await api.run('deleteCanned', { id: delId });
+        toast('Canned response deleted', 'success');
+        host.classList.add('hidden');
+        $('#manage-canned', container).click();
+      } catch (error) {
+        toast(error.message, 'error');
+      }
+      return;
+    }
+    if (e.target.closest('#canned-save')) {
+      try {
+        await api.run('saveCanned', { id: editingId ?? undefined, title: $('#canned-title', host).value, body: $('#canned-body', host).value });
+        $('#canned-note', host).textContent = 'Saved. Reopen to see it in the list.';
+        toast('Canned response saved', 'success');
+      } catch (error) {
+        toast(error.message, 'error');
+      }
     }
   });
 }
+
 /* ───────────────────────── Reports ───────────────────────── */
 
 $('#refresh-reports').addEventListener('click', loadReports);
 
+function seriesChart(series) {
+  const w = 780;
+  const h = 150;
+  const pad = 10;
+  const labelH = 18;
+  const max = Math.max(1, ...series.flatMap((d) => [d.created, d.resolved]));
+  const x = (i) => pad + (i * (w - 2 * pad)) / (series.length - 1);
+  const y = (v) => h - (v / max) * (h - 14);
+  const points = (key) => series.map((d, i) => `${x(i).toFixed(1)},${y(d[key]).toFixed(1)}`).join(' ');
+  const createdPts = points('created');
+  const resolvedPts = points('resolved');
+  const dots = series
+    .flatMap((d, i) => [
+      `<circle cx="${x(i)}" cy="${y(d.created)}" r="2.4" fill="#2563eb"><title>${escapeHtml(d.day)} — ${d.created} created</title></circle>`,
+      `<circle cx="${x(i)}" cy="${y(d.resolved)}" r="2.4" fill="#10b981"><title>${escapeHtml(d.day)} — ${d.resolved} resolved</title></circle>`
+    ])
+    .join('');
+  const labels = series
+    .map((d, i) => (i % 2 === 0 ? `<text x="${x(i)}" y="${h + labelH - 4}" text-anchor="middle" font-size="9" fill="#98a2b3">${fmtDay(d.day)}</text>` : ''))
+    .join('');
+  const grid = [0.25, 0.5, 0.75].map((f) => `<line x1="${pad}" x2="${w - pad}" y1="${h * f}" y2="${h * f}" stroke="#eef0f3" stroke-width="1"/>`).join('');
+  return `
+    <svg class="series-svg" viewBox="0 0 ${w} ${h + labelH}" role="img" aria-label="Tickets created and resolved per day over the last 14 days">
+      <defs>
+        <linearGradient id="createdFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2563eb" stop-opacity="0.25"/>
+          <stop offset="1" stop-color="#2563eb" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      ${grid}
+      <polygon points="${createdPts} ${x(series.length - 1).toFixed(1)},${h} ${pad},${h}" fill="url(#createdFill)"/>
+      <polyline points="${createdPts}" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${resolvedPts}" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      ${dots}
+      ${labels}
+    </svg>`;
+}
+
 async function loadReports() {
   const host = $('#reports-body');
-  host.innerHTML = '<div class="empty-state">Crunching the numbers…</div>';
+  host.innerHTML = `<div class="stat-grid">${'<div class="stat"><div class="skeleton" style="height:1.6rem;width:60%"></div><div class="skeleton" style="height:.7rem;width:85%;margin-top:.5rem"></div></div>'.repeat(6)}</div><div class="skeleton" style="height:11rem"></div>`;
   try {
     const r = await api.run('reportSummary');
     const maxStatus = Math.max(1, ...Object.values(r.byStatus));
     const first = r.sla.firstResponse;
     const res = r.sla.resolution;
+    const slaClass = (v) => (v == null ? '' : v >= 0.9 ? 'good' : 'bad');
+    const slaTextClass = (v) => (v == null ? '' : v >= 0.9 ? 'sla-ok' : 'sla-bad');
     host.innerHTML = `
       <div class="stat-grid">
-        <div class="stat"><div class="num">${r.totals.tickets}</div><div class="lbl">Tickets total</div></div>
-        <div class="stat"><div class="num">${r.totals.open}</div><div class="lbl">Open right now</div></div>
-        <div class="stat"><div class="num">${first.averageMinutes == null ? '—' : fmtMinutes(first.averageMinutes)}</div><div class="lbl">Avg first response</div></div>
-        <div class="stat"><div class="num">${res.averageMinutes == null ? '—' : fmtMinutes(res.averageMinutes)}</div><div class="lbl">Avg resolution</div></div>
-        <div class="stat"><div class="num ${first.attainment == null ? '' : first.attainment >= 0.9 ? 'sla-ok' : 'sla-bad'}">${first.attainment == null ? '—' : Math.round(first.attainment * 100) + '%'}</div><div class="lbl">First response in SLA (${first.sample})</div></div>
-        <div class="stat"><div class="num ${res.attainment == null ? '' : res.attainment >= 0.9 ? 'sla-ok' : 'sla-bad'}">${res.attainment == null ? '—' : Math.round(res.attainment * 100) + '%'}</div><div class="lbl">Resolution in SLA (${res.sample})</div></div>
+        <div class="stat accent"><div class="num">${r.totals.tickets}</div><div class="lbl">Tickets total</div><div class="sub">${r.totals.open} open right now</div></div>
+        <div class="stat"><div class="num">${fmtMinutes(first.averageMinutes)}</div><div class="lbl">Avg first response</div><div class="sub">${first.sample} ticket${first.sample === 1 ? '' : 's'} measured</div></div>
+        <div class="stat"><div class="num">${fmtMinutes(res.averageMinutes)}</div><div class="lbl">Avg resolution</div><div class="sub">${res.sample} ticket${res.sample === 1 ? '' : 's'} measured</div></div>
+        <div class="stat ${slaClass(first.attainment)}"><div class="num ${slaTextClass(first.attainment)}">${first.attainment == null ? '—' : Math.round(first.attainment * 100) + '%'}</div><div class="lbl">First response in SLA</div><div class="sub">≤ ${fmtMinutes(r.sla.firstResponseMinutes)} target</div></div>
+        <div class="stat ${slaClass(res.attainment)}"><div class="num ${slaTextClass(res.attainment)}">${res.attainment == null ? '—' : Math.round(res.attainment * 100) + '%'}</div><div class="lbl">Resolution in SLA</div><div class="sub">≤ ${fmtMinutes(r.sla.resolutionMinutes)} target</div></div>
       </div>
-      <div>
-        <h3>Pipeline</h3>
-        <div class="bars">
-          ${['open','pending','resolved','closed'].map((s) => `
-            <div class="bar-row"><span>${s}</span><div class="bar ${s}" style="width:${(r.byStatus[s] / maxStatus) * 100}%"></div><span>${r.byStatus[s]}</span></div>`).join('')}
+      <div class="bars">
+        <h3 style="margin:0 0 .15rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)">Pipeline</h3>
+        ${['open','pending','resolved','closed'].map((s) => `
+          <div class="bar-row"><span>${s}</span><div class="bar-track"><div class="bar ${s}" style="width:${(r.byStatus[s] / maxStatus) * 100}%"></div></div><span style="font-variant-numeric:tabular-nums">${r.byStatus[s]}</span></div>`).join('')}
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>Last 14 days</h3>
+          <div class="chart-legend"><span><span class="legend-dot" style="background:#2563eb"></span>created</span><span><span class="legend-dot" style="background:#10b981"></span>resolved</span></div>
         </div>
+        ${seriesChart(r.series)}
       </div>
       <div>
-        <h3>Last 14 days — created <span class="muted">vs</span> resolved</h3>
-        <div class="series">
-          ${r.series.map((d) => `<div class="series-col" title="${escapeHtml(d.day)}: ${d.created} created, ${d.resolved} resolved">
-              <div class="series-bar" style="height:${Math.min(40, d.created * 4 + 1)}px; opacity:.55"></div>
-              <div class="series-bar resolved" style="height:${Math.min(40, d.resolved * 4 + 1)}px"></div>
-            </div>`).join('')}
-        </div>
-        <div class="series-axis">${r.series.map((d) => `<span>${fmtDay(d.day)}</span>`).join('')}</div>
-      </div>
-      <div>
-        <h3>Workload</h3>
-        ${r.perAgent.length ? `<table class="table"><thead><tr><th>Agent</th><th>Assigned tickets</th></tr></thead><tbody>
-          ${r.perAgent.map((a) => `<tr><td>${escapeHtml(a.email)}</td><td>${a.count}</td></tr>`).join('')}
+        <h3 style="margin:0 0 .4rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)">Workload</h3>
+        ${r.perAgent.length ? `<table class="table"><thead><tr><th>Agent</th><th style="text-align:right">Assigned tickets</th></tr></thead><tbody>
+          ${r.perAgent.map((a) => `<tr><td><span style="display:flex;align-items:center;gap:.5rem">${avatar(a.email, 'avatar avatar-xs')} ${escapeHtml(a.email)}</span></td><td style="text-align:right;font-variant-numeric:tabular-nums;font-weight:700">${a.count}</td></tr>`).join('')}
         </tbody></table>` : '<p class="muted">No tickets are assigned to anyone yet.</p>'}
-        ${r.oldestOpen ? `<p class="muted">Oldest open: <strong>#${r.oldestOpen.number}</strong> — ${escapeHtml(r.oldestOpen.subject)} (since ${fmtDate(r.oldestOpen.createdAt)})</p>` : ''}
+        ${r.oldestOpen ? `<div class="oldest-banner" style="margin-top:.75rem">${icon('alert')}<span>Oldest open: <strong>#${r.oldestOpen.number}</strong> — ${escapeHtml(r.oldestOpen.subject)} (since ${fmtDateLong(r.oldestOpen.createdAt)})</span></div>` : ''}
       </div>`;
   } catch (error) {
     host.innerHTML = `<div class="empty-state">${escapeHtml(error.message)}</div>`;
@@ -658,56 +885,63 @@ async function loadReports() {
 
 $('#refresh-audit').addEventListener('click', loadAudit);
 
+const eventPill = (event) => {
+  const kind = String(event).split('.').pop();
+  return `<span class="event-pill ${escapeHtml(kind)}">${escapeHtml(event)}</span>`;
+};
+
 async function loadAudit() {
   const body = $('#audit-rows');
-  body.innerHTML = '<tr><td colspan="5">Loading…</td></tr>';
+  body.innerHTML = '<tr><td colspan="5"><div class="skeleton" style="height:.9rem;width:100%"></div></td></tr>'.repeat(5);
   try {
     const data = await api.run('listAudit');
     const rows = data.audit ?? [];
     body.innerHTML = rows.length
-      ? rows.map((a) => `<tr><td>${fmtDate(a.at)}</td><td>${escapeHtml(a.event)}</td><td>${a.number ? '#' + escapeHtml(String(a.number)) : '—'}</td><td>${escapeHtml(a.actor ?? '—')}</td><td>${escapeHtml(a.summary ?? '')}</td></tr>`).join('')
-      : '<tr><td colspan="5" class="muted">No events yet — create a ticket and watch this fill up.</td></tr>';
+      ? rows.map((a) => `<tr><td style="white-space:nowrap">${fmtDate(a.at)}</td><td>${eventPill(a.event)}</td><td>${a.number ? '#' + escapeHtml(String(a.number)) : '—'}</td><td>${escapeHtml(a.actor ?? '—')}</td><td>${escapeHtml(a.summary ?? '')}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="muted" style="text-align:center;padding:2rem">No events yet — create a ticket and watch this fill up.</td></tr>';
   } catch (error) {
     body.innerHTML = `<tr><td colspan="5">${escapeHtml(error.message)}</td></tr>`;
   }
 }
-
 /* ───────────────────────── Staff administration ───────────────────────── */
-
-$('#refresh-staff') && $('#refresh-staff').addEventListener('click', loadStaff);
 
 async function loadStaff() {
   const admins = $('#staff-admins');
   const agents = $('#staff-agents');
-  admins.innerHTML = '<li class="muted">Loading…</li>';
-  agents.innerHTML = '';
+  admins.innerHTML = '<li class="skeleton" style="height:2.4rem"></li>';
+  agents.innerHTML = '<li class="skeleton" style="height:2.4rem"></li>';
   try {
     const data = await api.run('listStaff');
     const you = data.you?.email;
     const renderRow = (email, role) => `
-      <li><span>${escapeHtml(email)}${email === you ? ' (you)' : ''}</span>
+      <li>
+        <span class="staff-member">${avatar(email, 'avatar avatar-sm')}<span class="staff-member-email">${escapeHtml(email)}${email === you ? ' <span class="muted">(you)</span>' : ''}</span></span>
         <button class="btn btn-ghost btn-sm" data-remove="${escapeHtml(email)}" ${data.admins.length === 1 && role === 'admin' ? 'disabled title="Cannot remove the last administrator"' : ''}>Remove</button>
       </li>`;
     admins.innerHTML = data.admins.map((e) => renderRow(e, 'admin')).join('');
     agents.innerHTML = data.agents.length
       ? data.agents.map((e) => renderRow(e, 'agent')).join('')
-      : '<li class="muted">No agents yet.</li>';
+      : '<li class="muted">No agents yet — add the first above.</li>';
+    $('#admin-count').textContent = data.admins.length;
+    $('#agent-count').textContent = data.agents.length;
     $$('[data-remove]', $('#tab-staff')).forEach((btn) =>
       btn.addEventListener('click', () => removeStaffMember(btn.dataset.remove))
     );
   } catch (error) {
     admins.innerHTML = `<li class="muted">${escapeHtml(error.message)}</li>`;
+    agents.innerHTML = '';
   }
 }
 
 async function removeStaffMember(email) {
-  if (!confirm(`Remove ${email} from staff?`)) return;
+  if (!confirm(`Remove ${email} from staff? They keep their account but lose console access.`)) return;
   try {
     await api.run('setStaff', { email, role: 'none' });
-    $('#staff-note').textContent = `${email} removed from staff.`;
+    toast(`${email} removed from staff`, 'success');
+    $('#staff-note').textContent = '';
     await loadStaff();
   } catch (error) {
-    $('#staff-note').textContent = error.message;
+    toast(error.message, 'error');
   }
 }
 
@@ -717,15 +951,191 @@ $('#staff-add-form').addEventListener('submit', async (e) => {
   const role = $('#staff-add-role').value;
   try {
     await api.run('setStaff', { email, role });
-    $('#staff-note').textContent = `${email} is now ${role === 'admin' ? 'an administrator' : 'an agent'}.`;
+    toast(`${email.split('@')[0]} is now ${role === 'admin' ? 'an administrator' : 'an agent'}`, 'success');
+    $('#staff-note').textContent = '';
     $('#staff-add-email').value = '';
     await loadStaff();
   } catch (error) {
     $('#staff-note').textContent = error.message;
+    toast(error.message, 'error');
   }
 });
 
-/* ───────────────────────── Tabs & chrome ───────────────────────── */
+/* ───────────────────────── Command palette ───────────────────────── */
+
+const palette = $('#palette');
+const paletteInput = $('#palette-input');
+const paletteList = $('#palette-list');
+let paletteItems = [];
+let paletteIndex = 0;
+
+const ICON_BY_TAB = { my: 'inbox', console: 'layers', reports: 'chart', audit: 'file', staff: 'shield' };
+const LABEL_BY_TAB = { my: 'My requests', console: 'Queue', reports: 'Reports', audit: 'Audit', staff: 'Staff' };
+
+function staticPaletteItems() {
+  const items = [
+    { icon: 'plus', label: 'New ticket', hint: 'c', run: () => { switchTab('my'); $('#nt-subject').focus(); } }
+  ];
+  items.push({ icon: 'inbox', label: 'Go to My requests', hint: 'g m', run: () => switchTab('my') });
+  if (api.isStaff) {
+    items.push({ icon: 'layers', label: 'Go to Queue', hint: 'g q', run: () => switchTab('console') });
+    items.push({ icon: 'chart', label: 'Go to Reports', hint: 'g r', run: () => switchTab('reports') });
+    items.push({ icon: 'file', label: 'Go to Audit', hint: 'g a', run: () => switchTab('audit') });
+  }
+  if (api.isAdmin) {
+    items.push({ icon: 'shield', label: 'Go to Staff', hint: 'g s', run: () => switchTab('staff') });
+  }
+  return items;
+}
+
+function renderPalette(items) {
+  paletteItems = items;
+  paletteIndex = 0;
+  if (!items.length) {
+    paletteList.innerHTML = '<li class="palette-empty">Nothing matches. Try a ticket number like “#1012”, or a word from the subject.</li>';
+    return;
+  }
+  paletteList.innerHTML = items
+    .map((item, i) => `
+      <li class="palette-item${i === 0 ? ' selected' : ''}" data-index="${i}" role="option">
+        <span class="palette-item-icon">${icon(item.icon)}</span>
+        <span>${escapeHtml(item.label)}</span>
+        ${item.hint ? `<small>${escapeHtml(item.hint)}</small>` : ''}
+      </li>`)
+    .join('');
+}
+
+function selectPaletteItem(index) {
+  paletteIndex = Math.max(0, Math.min(paletteItems.length - 1, index));
+  $$('.palette-item', paletteList).forEach((el, i) => el.classList.toggle('selected', i === paletteIndex));
+  $('.palette-item.selected', paletteList)?.scrollIntoView({ block: 'nearest' });
+}
+
+function runPaletteItem(index) {
+  const item = paletteItems[index];
+  if (!item) return;
+  closePalette();
+  item.run();
+}
+
+let paletteSearchTimer = null;
+async function updatePalette(query) {
+  const q = query.trim().toLowerCase();
+  const statics = staticPaletteItems();
+  if (!q) return renderPalette(statics);
+
+  const needle = q.replace(/^#/, '');
+  const base = statics.filter((item) => item.label.toLowerCase().includes(q));
+
+  // Ticket search — debounced, capped at 7 results.
+  clearTimeout(paletteSearchTimer);
+  paletteSearchTimer = setTimeout(async () => {
+    let ticketItems = [];
+    try {
+      const data = await api.run('listTickets', null, { q: needle });
+      ticketItems = (data.tickets ?? []).slice(0, 7).map((t) => ({
+        icon: 'inbox',
+        label: `#${t.number} — ${t.subject}`,
+        hint: t.status,
+        run: () => openTicket(t.id)
+      }));
+    } catch { /* search is best-effort */ }
+    // Only re-render if the input still holds this query.
+    if (paletteInput.value.trim().toLowerCase() === q) {
+      renderPalette([...base, ...ticketItems]);
+    }
+  }, 180);
+
+  renderPalette(base);
+}
+
+function openPalette() {
+  palette.classList.remove('hidden');
+  paletteInput.value = '';
+  renderPalette(staticPaletteItems());
+  setTimeout(() => paletteInput.focus(), 30);
+}
+function closePalette() {
+  palette.classList.add('hidden');
+}
+function togglePalette() {
+  palette.classList.contains('hidden') ? openPalette() : closePalette();
+}
+
+$('#open-palette').addEventListener('click', openPalette);
+$('#palette-scrim').addEventListener('click', closePalette);
+paletteInput.addEventListener('input', (e) => updatePalette(e.target.value));
+paletteInput.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); selectPaletteItem(paletteIndex + 1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); selectPaletteItem(paletteIndex - 1); }
+  else if (e.key === 'Enter') { e.preventDefault(); runPaletteItem(paletteIndex); }
+  else if (e.key === 'Escape') { e.preventDefault(); closePalette(); }
+});
+paletteList.addEventListener('click', (e) => {
+  const item = e.target.closest('.palette-item');
+  if (item) runPaletteItem(Number(item.dataset.index));
+});
+paletteList.addEventListener('mousemove', (e) => {
+  const item = e.target.closest('.palette-item');
+  if (item) selectPaletteItem(Number(item.dataset.index));
+});
+
+/* ───────────────────────── Keyboard shortcuts ───────────────────────── */
+
+let gPending = false;
+let gTimer = null;
+const G_MAP = { q: 'console', r: 'reports', a: 'audit', s: 'staff', m: 'my' };
+
+document.addEventListener('keydown', (e) => {
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && (e.key === 'k' || e.key === 'K')) {
+    e.preventDefault();
+    togglePalette();
+    return;
+  }
+  const tag = document.activeElement?.tagName ?? '';
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(tag);
+  if (typing) {
+    if (e.key === 'Escape') document.activeElement.blur();
+    return;
+  }
+  if (e.key === 'Escape') { closePalette(); return; }
+
+  if (e.key === 'g') {
+    gPending = true;
+    clearTimeout(gTimer);
+    gTimer = setTimeout(() => { gPending = false; }, 900);
+    return;
+  }
+  if (gPending && G_MAP[e.key]) {
+    const target = G_MAP[e.key];
+    if (target === 'console' || target === 'reports' || target === 'audit') {
+      e.preventDefault();
+      if (api.isStaff) switchTab(target);
+    } else if (target === 'staff') {
+      e.preventDefault();
+      if (api.isAdmin) switchTab('staff');
+    } else {
+      e.preventDefault();
+      switchTab(target);
+    }
+    gPending = false;
+    return;
+  }
+  if (e.key === 'c') {
+    e.preventDefault();
+    switchTab('my');
+    $('#nt-subject').focus();
+    return;
+  }
+  if (e.key === '/' && api.isStaff) {
+    e.preventDefault();
+    switchTab('console');
+    $('#q-search').focus();
+  }
+});
+
+/* ───────────────────────── Top chrome ───────────────────────── */
 
 $('#tabs').addEventListener('click', (e) => {
   const btn = e.target.closest('.tab');
@@ -733,19 +1143,26 @@ $('#tabs').addEventListener('click', (e) => {
 });
 $('#signout').addEventListener('click', () => api.logout());
 $('#claim-signout').addEventListener('click', () => api.logout());
+$('#refresh-contextual').addEventListener('click', () => LOADED[state.tab]?.());
+$('#quick-new').addEventListener('click', () => { switchTab('my'); $('#nt-subject').focus(); });
 
 $('#signin-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const submit = $('#signin-submit');
+  const label = $('.btn-label', submit);
   submit.disabled = true;
+  if (label) label.textContent = 'Sending…';
   $('#signin-note').textContent = '';
   try {
     await api.login($('#signin-email').value.trim().toLowerCase());
     $('#signin-note').textContent = 'If that address has an account, a sign-in link is on its way. Check your inbox (in local development, your SMTP sink logs the link).';
+    toast('Magic link sent', 'success');
   } catch (error) {
     $('#signin-note').textContent = error.message;
+    toast(error.message, 'error');
   } finally {
     submit.disabled = false;
+    if (label) label.textContent = 'Email me a sign-in link';
   }
 });
 
@@ -755,6 +1172,7 @@ $('#claim-admin-btn').addEventListener('click', async () => {
   $('#claim-note').textContent = '';
   try {
     await api.run('claimAdmin', {});
+    toast('You are the administrator', 'success');
     await boot();
   } catch (error) {
     $('#claim-note').textContent = error.message;
@@ -774,7 +1192,7 @@ async function boot() {
     return showView('view-signin');
   }
 
-  // Are we staff? list-staff 403s for plain requesters — that's the probe.
+  // Are we staff? list-staff 403s for plain requesters — that is the probe.
   try {
     const staff = await api.run('listStaff');
     api.isStaff = true;
@@ -783,7 +1201,6 @@ async function boot() {
     api.isStaff = false;
     api.isAdmin = false;
     if (error.status === 403) {
-      // Not staff — but is this install unclaimed? Then offer the claim.
       try {
         const setup = await api.run('setupStatus');
         if (!setup.claimed) {
@@ -797,6 +1214,7 @@ async function boot() {
   paintRoleChrome();
   showView('view-app');
   switchTab(api.isStaff ? 'console' : 'my');
+  refreshCounts();
 }
 
 boot();

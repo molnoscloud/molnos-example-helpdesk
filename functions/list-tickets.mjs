@@ -19,6 +19,8 @@ import {
  *   index; otherwise a full scan (documented, demo-scale). `priority`,
  *   `assignee`, and `q` (substring over subject/body/requester) are
  *   applied in memory on either path. `assignee=me` maps to the caller.
+ *   `countOnly=1` returns `{ total }` (no ticket rows) — used by the UI
+ *   for tab/chip counts.
  */
 export default async function handler(request, context) {
   const { databases } = context.bindings;
@@ -44,13 +46,31 @@ export default async function handler(request, context) {
         : assigneeParam;
   const q = qparam('q')?.trim().toLowerCase() || null;
 
+  const countOnly = qparam('countOnly') === '1';
+
   const staff = await readStaff(databases);
   const staffMember = staff.claimed && isStaffMember(caller.email, staff);
+
+  // Fast path: staff asking for a bare status count needs only the index
+  // array length — no ticket rows fetched.
+  if (
+    countOnly &&
+    staffMember &&
+    status &&
+    /^(open|pending|resolved|closed)$/.test(status) &&
+    !priority &&
+    !assignee &&
+    !q
+  ) {
+    const ids = await resolveTicketIds(databases, `status:${status}`);
+    return { statusCode: 200, body: { total: ids.length } };
+  }
 
   let tickets;
   if (!staffMember) {
     const ids = await resolveTicketIds(databases, `requester:${caller.email}`);
     tickets = await getTicketsByIds(databases, ids);
+    if (status) tickets = tickets.filter((ticket) => ticket.status === status);
   } else if (status) {
     if (!/^(open|pending|resolved|closed)$/.test(status)) {
       return err(400, 'Invalid status filter');
@@ -62,9 +82,6 @@ export default async function handler(request, context) {
     tickets = rows.map(([, value]) => value).filter(Boolean);
   }
 
-  if (!staffMember && status) {
-    tickets = tickets.filter((ticket) => ticket.status === status);
-  }
   if (priority) tickets = tickets.filter((ticket) => ticket.priority === priority);
   if (assignee === 'unassigned') tickets = tickets.filter((ticket) => !ticket.assignee);
   else if (assignee) tickets = tickets.filter((ticket) => ticket.assignee === assignee);
@@ -74,6 +91,10 @@ export default async function handler(request, context) {
         .filter(Boolean)
         .some((text) => String(text).toLowerCase().includes(q))
     );
+  }
+
+  if (countOnly) {
+    return { statusCode: 200, body: { total: tickets.length } };
   }
 
   tickets.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));

@@ -33,6 +33,24 @@ const latestTokenFor = (email) => {
   return latest;
 };
 
+const signInWith = async (page, email) => {
+  const direct = email.startsWith('sam@') ? process.env.SAM_TOKEN : process.env.ADMIN_TOKEN;
+  await page.goto(`${SITE}/index.html`, { waitUntil: 'networkidle' });
+  if (direct) {
+    await page.evaluate((t) => localStorage.setItem('MolnOSToken', t), direct);
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('#view-app:not(.hidden)', { timeout: 10000 });
+    return;
+  }
+  await page.fill('#signin-email', email);
+  await page.click('#signin-submit');
+  await page.waitForTimeout(1500);
+  const token = latestTokenFor(email);
+  if (!token) throw new Error('no magic link captured in sink');
+  await page.goto(`${SITE}/auth-callback.html?token=${token}&email=${encodeURIComponent(email)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('#view-app:not(.hidden)', { timeout: 8000 });
+};
+
 const shot = async (page, name) => page.screenshot({ path: `${SHOTS}${name}.png`, fullPage: true });
 
 const browser = await chromium.launch();
@@ -52,15 +70,8 @@ const samCtx = await browser.newContext({ viewport: { width: 1280, height: 900 }
 const sam = await samCtx.newPage();
 sam.on('console', (msg) => { if (msg.type() === 'error') console.error('[sam console]', msg.text()); });
 
-await step('sam: sign in via magic link', async () => {
-  await sam.goto(`${SITE}/index.html`, { waitUntil: 'networkidle' });
-  await sam.fill('#signin-email', 'sam@example.com');
-  await sam.click('#signin-submit');
-  await sam.waitForTimeout(1500);
-  const token = latestTokenFor('sam@example.com');
-  if (!token) throw new Error('no magic link captured in sink');
-  await sam.goto(`${SITE}/auth-callback.html?token=${token}&email=${encodeURIComponent('sam@example.com')}`, { waitUntil: 'networkidle' });
-  await sam.waitForSelector('#view-app:not(.hidden)', { timeout: 8000 });
+await step('sam: sign in', async () => {
+  await signInWith(sam, 'sam@example.com');
 });
 
 await step('sam: sees own ticket #1002 in My requests', async () => {
@@ -75,9 +86,9 @@ await step('sam: files a new ticket ("Wifi on floor 1")', async () => {
   await sam.fill('#nt-body', 'The floor-1 access point reboots around lunch. Everyone loses video calls.');
   await sam.selectOption('#nt-priority', 'high');
   await sam.click('#nt-submit');
-  await sam.waitForSelector('#nt-note:not(:empty)', { timeout: 8000 });
-  const note = await sam.textContent('#nt-note');
-  if (!/#\d{4}/.test(note)) throw new Error(`unexpected note: ${note}`);
+  await sam.waitForSelector('.toast.success', { timeout: 8000 });
+  const toastText = await sam.textContent('.toast.success');
+  if (!/#\d{4}/.test(toastText)) throw new Error(`unexpected toast: ${toastText}`);
 });
 
 /* ───── Admin: Helpdesk Admin ───── */
@@ -85,15 +96,8 @@ const admCtx = await browser.newContext({ viewport: { width: 1440, height: 940 }
 const adm = await admCtx.newPage();
 adm.on('console', (msg) => { if (msg.type() === 'error') console.error('[admin console]', msg.text()); });
 
-await step('admin: sign in via magic link', async () => {
-  await adm.goto(`${SITE}/index.html`, { waitUntil: 'networkidle' });
-  await adm.fill('#signin-email', 'helpdesk@example.com');
-  await adm.click('#signin-submit');
-  await adm.waitForTimeout(1500);
-  const token = latestTokenFor('helpdesk@example.com');
-  if (!token) throw new Error('no magic link captured in sink');
-  await adm.goto(`${SITE}/auth-callback.html?token=${token}&email=${encodeURIComponent('helpdesk@example.com')}`, { waitUntil: 'networkidle' });
-  await adm.waitForSelector('#view-app:not(.hidden)', { timeout: 8000 });
+await step('admin: sign in', async () => {
+  await signInWith(adm, 'helpdesk@example.com');
 });
 
 await step('admin: lands on Console, queue lists tickets', async () => {
