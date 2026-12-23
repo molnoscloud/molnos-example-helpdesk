@@ -138,6 +138,7 @@ kbd {
 }
 .icon-btn svg { width: 17px; height: 17px; }
 .icon-btn:hover { background: var(--n-150); color: var(--ink); }
+.icon-btn-round { border-radius: 999px; color: var(--muted); }
 
 /* ───────────────────────── Form controls ───────────────────────── */
 

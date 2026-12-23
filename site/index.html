@@ -121,7 +121,7 @@
               <div class="panel-head">
                 <h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>My requests</h2>
                 <div style="display:flex;gap:.5rem;align-items:center">
-                  <button class="btn btn-ghost btn-sm" id="refresh-my">Refresh</button>
+                  <button class="icon-btn icon-btn-round" id="refresh-my" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
                   <button class="btn btn-primary btn-sm" id="my-new-request">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     New request
@@ -136,7 +136,7 @@
           <section id="tab-console" class="tabpanel hidden">
             <div class="console-layout">
               <div class="panel queue-panel">
-                <div class="panel-head panel-head-sticky"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>Queue</h2><button class="btn btn-ghost btn-sm" id="refresh-queue">Refresh</button></div>
+                <div class="panel-head panel-head-sticky"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>Queue</h2><button class="icon-btn icon-btn-round" id="refresh-queue" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></div>
                 <div class="filters">
                   <div class="chip-row" id="status-chips">
                     <button class="chip active" data-status="">All <span class="chip-count" id="count-all"></span></button>
@@ -191,7 +191,7 @@
           <!-- Reports -->
           <section id="tab-reports" class="tabpanel hidden">
             <div class="section-block">
-              <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reports</h2><button class="btn btn-ghost btn-sm" id="refresh-reports">Refresh</button></div>
+              <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reports</h2><button class="icon-btn icon-btn-round" id="refresh-reports" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></div>
               <div id="reports-body" class="reports-body"></div>
             </div>
           </section>
@@ -199,7 +199,7 @@
           <!-- Audit -->
           <section id="tab-audit" class="tabpanel hidden">
             <div class="section-block">
-              <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Audit trail</h2><button class="btn btn-ghost btn-sm" id="refresh-audit">Refresh</button></div>
+              <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Audit trail</h2><button class="icon-btn icon-btn-round" id="refresh-audit" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></div>
               <div class="table-wrap">
                 <table class="table table-flat">
                   <thead><tr><th>When</th><th>Event</th><th>Ticket</th><th>Actor</th><th>Summary</th></tr></thead>
