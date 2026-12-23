@@ -203,7 +203,7 @@
 
           <!-- Reports -->
           <section id="tab-reports" class="tabpanel hidden">
-            <div class="panel">
+            <div class="section-block">
               <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reports</h2><button class="btn btn-ghost btn-sm" id="refresh-reports">Refresh</button></div>
               <div id="reports-body" class="reports-body"></div>
             </div>
@@ -211,10 +211,10 @@
 
           <!-- Audit -->
           <section id="tab-audit" class="tabpanel hidden">
-            <div class="panel">
+            <div class="section-block">
               <div class="panel-head"><h2><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Audit trail</h2><button class="btn btn-ghost btn-sm" id="refresh-audit">Refresh</button></div>
               <div class="table-wrap">
-                <table class="table">
+                <table class="table table-flat">
                   <thead><tr><th>When</th><th>Event</th><th>Ticket</th><th>Actor</th><th>Summary</th></tr></thead>
                   <tbody id="audit-rows"></tbody>
                 </table>

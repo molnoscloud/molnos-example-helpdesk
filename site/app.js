@@ -343,7 +343,7 @@ async function refreshCounts() {
 }
 /* ───────────────────────── Ticket rendering ───────────────────────── */
 
-function ticketItem(ticket, onSelect) {
+function ticketItem(ticket, onSelect, { quickAssign = false } = {}) {
   const li = document.createElement('li');
   li.className = 'ticket-item';
   li.tabIndex = 0;
@@ -356,19 +356,27 @@ function ticketItem(ticket, onSelect) {
       <span class="badge ${escapeHtml(ticket.status)}">${escapeHtml(ticket.status)}</span>
       <span class="priority ${escapeHtml(ticket.priority)}">${escapeHtml(ticket.priority)}</span>
       ${slaChipFor(ticket)}
+      ${quickAssign && !ticket.assignee ? `<button class="btn btn-ghost btn-sm quick-assign" type="button" data-assign="${escapeHtml(String(ticket.id))}" aria-label="Assign #${escapeHtml(String(ticket.number))} to me">Assign to me</button>` : ''}
     </span>`;
   li.addEventListener('click', onSelect);
   li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(); } });
+  const quickBtn = li.querySelector('.quick-assign');
+  if (quickBtn) {
+    quickBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      quickAssignToMe(quickBtn.dataset.assign);
+    });
+  }
   return li;
 }
 
-function renderTicketList(container, tickets, onSelect, emptyHtml) {
+function renderTicketList(container, tickets, onSelect, emptyHtml, { quickAssign = false } = {}) {
   container.innerHTML = '';
   if (!tickets.length) {
     container.innerHTML = `<li class="empty-state">${emptyHtml}</li>`;
     return;
   }
-  for (const ticket of tickets) container.appendChild(ticketItem(ticket, () => onSelect(ticket.id)));
+  for (const ticket of tickets) container.appendChild(ticketItem(ticket, () => onSelect(ticket.id), { quickAssign }));
 }
 
 /* ───────────────────────── My requests ───────────────────────── */
@@ -483,6 +491,16 @@ function debounce(fn, ms) {
   return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
 }
 
+async function quickAssignToMe(id) {
+  try {
+    await api.run('updateTicket', { ticketId: id, assignee: 'me' });
+    toast('Assigned to you', 'success');
+    await loadQueue();
+  } catch (error) {
+    toast(error.message || 'Could not assign', 'error');
+  }
+}
+
 async function loadQueue() {
   const list = $('#queue-tickets');
   list.innerHTML = skeletonRows(5);
@@ -494,7 +512,8 @@ async function loadQueue() {
       (id) => openTicket(id, 'queue'),
       state.queue.status || state.queue.q || state.queue.priority || state.queue.assignee
         ? `<div class="empty-illustration">${icon('check')}</div><strong>Nothing matches</strong><br/><span class="muted">Clear a filter or shorten the search.</span>`
-        : `<div class="empty-illustration">${icon('check')}</div><strong>Queue clear</strong><br/><span class="muted">Nothing waiting. Go do something else.</span>`
+        : `<div class="empty-illustration">${icon('check')}</div><strong>Queue clear</strong><br/><span class="muted">Nothing waiting. Go do something else.</span>`,
+      { quickAssign: true }
     );
     refreshCounts();
   } catch (error) {
@@ -578,6 +597,7 @@ async function renderTicketDetail(container, data, context = 'ticket') {
         </div>
       </div>
     </div>
+    ${canStaff ? '<div class="customer-history" id="customer-history" hidden></div>' : ''}
     <div class="thread" id="thread"></div>
     <form class="reply-box" id="reply-form">
       <textarea id="reply-body" rows="3" required maxlength="5000" placeholder="${canStaff ? 'Reply to the customer, or flip to an internal note' : 'Add a comment…'}"></textarea>
@@ -640,6 +660,25 @@ async function renderTicketDetail(container, data, context = 'ticket') {
     </div>`;
 
   $('#ticket-back', container)?.addEventListener('click', () => switchTab(canStaff ? 'console' : 'my'));
+
+  // Customer history — who is this person and how often do they write?
+  const historyHost = $('#customer-history', container);
+  if (historyHost) {
+    api
+      .run('listTickets', null, { q: ticket.requester })
+      .then((data) => {
+        const others = (data.tickets ?? []).filter((t) => t.id !== ticket.id).slice(0, 5);
+        if (!others.length) return;
+        historyHost.innerHTML = `<strong>Customer history (${others.length})</strong><ul>${others
+          .map(
+            (t) => `<li><button type="button" data-open="${escapeHtml(String(t.id))}"><span class="ticket-num">#${escapeHtml(String(t.number))}</span><span class="customer-history-subject">${escapeHtml(t.subject)}</span><span class="badge ${escapeHtml(t.status)}">${escapeHtml(t.status)}</span></button></li>`
+          )
+          .join('')}</ul>`;
+        historyHost.hidden = false;
+        $$('[data-open]', historyHost).forEach((btn) => btn.addEventListener('click', () => openTicket(btn.dataset.open, context)));
+      })
+      .catch(() => { /* history is best-effort */ });
+  }
 
   const thread = $('#thread', container);
   const everything = [

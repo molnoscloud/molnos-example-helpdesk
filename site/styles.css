@@ -795,3 +795,30 @@ html, body { overflow-x: clip; }
 /* Tags display row (ticket detail) */
 .tag-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
 .tag-chip-static { padding: 0.16rem 0.62rem; }
+
+/* ───────────────────────── Agent workflow upgrades ───────────────────────── */
+
+.priority.urgent {
+  background: var(--danger-soft); color: var(--danger); border-radius: 999px;
+  padding: 0.16rem 0.55rem;
+}
+.ticket-side .quick-assign { padding: 0.2rem 0.55rem; font-size: 0.72rem; border-radius: 999px; }
+
+.customer-history { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0.55rem 0.1rem; margin-bottom: 0.85rem; }
+.customer-history strong { display: block; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.35rem; font-weight: 800; }
+.customer-history ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; max-height: 10rem; overflow-y: auto; }
+.customer-history li button {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 0.55rem; align-items: center;
+  width: 100%; text-align: left; background: transparent; border: 0; padding: 0.32rem 0.45rem;
+  border-radius: 8px; cursor: pointer; color: var(--ink-soft); font-size: 0.8rem; transition: background 0.12s;
+}
+.customer-history li button:hover { background: #fafafa; }
+.customer-history-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Flat sections (no outer box-in-box around already-carded content) */
+.section-block { margin-bottom: 1.25rem; min-width: 0; }
+
+/* Flat audit table: hairline rows, full-width */
+.table-flat { border-top: 1px solid var(--line); }
+.table-flat thead th { padding: 0.55rem 0.6rem; }
+.table-flat tbody td { padding: 0.6rem 0.6rem; }
