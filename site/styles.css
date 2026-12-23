@@ -647,7 +647,7 @@ code { font-size: 0.85em; }
 .panel-head-sticky { position: sticky; top: 0; background: var(--panel); z-index: 1; padding-top: .1rem; }
 @media (max-width: 600px) {
   .form-row .btn-primary { width: 100%; justify-content: center; }
-  .content { padding: 1rem .8rem 2rem; }
+  .content { padding: 0.55rem .8rem 2rem; }
   .pagehead { padding: .55rem .8rem; }
   /* Ticket rows: number+subject on line 1, pills inline on line 2 */
   .ticket-side { grid-column: 2 / -1; grid-row: auto; flex-direction: row; align-items: center; justify-content: flex-start; }
@@ -778,7 +778,13 @@ code { font-size: 0.85em; }
 .tags-field input:focus { box-shadow: none; outline: none; border: 0; }
 
 /* Full-width ticket back link */
-.ticket-back { margin-bottom: 0.65rem; }
+.ticket-back {
+  align-self: flex-start; width: auto; display: inline-flex; align-items: center; gap: 0.3rem;
+  background: transparent; border: 0; border-radius: 6px; padding: 0.35rem 0.4rem; margin-bottom: 0.55rem;
+  color: var(--muted); font-size: var(--fs-sm); font-weight: 600; cursor: pointer;
+  transition: color 0.15s;
+}
+.ticket-back:hover { color: var(--ink); }
 
 /* Pagehead aligns with the centered content column, not the viewport edge */
 .content { max-width: var(--content-max); }
