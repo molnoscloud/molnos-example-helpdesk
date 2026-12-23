@@ -313,23 +313,37 @@ textarea { resize: vertical; min-height: 4.5rem; }
 
 /* ───────────────────────── Badges & chips ───────────────────────── */
 
+.meta-chip {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  border-radius: 999px; padding: 0.16rem 0.6rem;
+  font-size: 0.72rem; font-weight: 650; line-height: 1.45;
+  letter-spacing: 0.02em; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.meta-chip-neutral { background: #f0f0f0; color: var(--ink-soft); }
+.meta-chip-neutral .avatar-xs { width: 16px; height: 16px; font-size: 0.5rem; }
+
 .badge {
   display: inline-flex; align-items: center; border-radius: 999px;
-  padding: 0.16rem 0.6rem; font-size: 0.64rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.07em;
+  padding: 0.16rem 0.6rem; font-size: 0.72rem; font-weight: 650;
+  text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.45;
 }
 .badge.open { background: var(--info-soft); color: var(--info-ink); }
 .badge.pending { background: var(--warn-soft); color: var(--warn-ink); }
 .badge.resolved { background: var(--success-soft); color: var(--success-ink); }
 .badge.closed { background: #f5f5f5; color: var(--faint); }
 
-.priority { font-size: 0.68rem; font-weight: 750; text-transform: uppercase; letter-spacing: 0.08em; }
-.priority.urgent { color: var(--danger); }
-.priority.high { color: var(--warn-ink); }
-.priority.normal { color: var(--muted); }
-.priority.low { color: var(--faint); }
+.priority {
+  display: inline-flex; align-items: center; border-radius: 999px;
+  padding: 0.16rem 0.6rem; font-size: 0.72rem; font-weight: 650;
+  text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.45;
+  background: #f0f0f0; color: var(--muted);
+}
+.priority.urgent { background: var(--danger-soft); color: var(--danger); }
+.priority.high { background: var(--warn-soft); color: var(--warn-ink); }
+.priority.normal { background: #f0f0f0; color: var(--muted); }
+.priority.low { background: #f5f5f5; color: var(--faint); }
 
-.sla-chip { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 6px; padding: 0.1rem 0.45rem; }
+.sla-chip { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.45; border-radius: 999px; padding: 0.16rem 0.6rem; }
 .sla-chip.risk { background: var(--warn-soft); color: var(--warn-ink); }
 .sla-chip.breach { background: var(--danger-soft); color: var(--danger); }
 

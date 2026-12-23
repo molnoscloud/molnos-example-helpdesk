@@ -586,11 +586,11 @@ async function renderTicketDetail(container, data, context = 'ticket') {
       <div class="ticket-head-row">
         <div>
           <div class="badges">
-            <span class="ticket-num" style="font-size:.85rem">#${escapeHtml(String(ticket.number))}</span>
+            <span class="meta-chip meta-chip-neutral">#${escapeHtml(String(ticket.number))}</span>
             <span class="badge ${escapeHtml(ticket.status)}">${escapeHtml(ticket.status)}</span>
             <span class="priority ${escapeHtml(ticket.priority)}">${escapeHtml(ticket.priority)}</span>
             ${slaChipFor(ticket)}
-            ${ticket.assignee ? `<span class="muted">assigned to <strong>${shortEmail(ticket.assignee)}</strong></span>` : '<span class="muted">unassigned</span>'}
+            ${ticket.assignee ? `<span class="meta-chip meta-chip-neutral">${avatar(ticket.assignee, 'avatar avatar-xs')}${shortEmail(ticket.assignee)}</span>` : '<span class="meta-chip meta-chip-neutral">unassigned</span>'}
           </div>
           <h1>${escapeHtml(ticket.subject)}</h1>
           <div class="muted" style="display:flex;align-items:center;gap:.45rem">${avatar(ticket.requester, 'avatar avatar-xs')} opened by ${escapeHtml(ticket.requester)}, ${fmtDateLong(ticket.createdAt)}</div>
