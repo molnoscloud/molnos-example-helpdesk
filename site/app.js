@@ -55,6 +55,7 @@ const ICONS = {
   check: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
   alert: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
   info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  'chevron-left': '<polyline points="15 18 9 12 15 6"/>',
   paperclip: '<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/>',
   lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   message: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 6 8.38 8.38 0 0 1-3.8-.9L3 21l1.6-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 6-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
@@ -581,7 +582,7 @@ async function renderTicketDetail(container, data, context = 'ticket') {
     } catch { /* non-fatal */ }
   }
 
-  const back = context === 'queue' ? '' : `<button class="btn btn-ghost btn-sm ticket-back" id="ticket-back" type="button">← ${canStaff ? 'Queue' : 'My requests'}</button>`;
+  const back = context === 'queue' ? '' : `<button class="ticket-back" id="ticket-back" type="button">${icon('chevron-left')}${canStaff ? 'Queue' : 'My requests'}</button>`;
   container.innerHTML = `
     ${back}
     <div class="detail-scroll">

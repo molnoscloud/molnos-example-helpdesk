@@ -784,14 +784,15 @@ code { font-size: 0.85em; }
 
 /* Full-width ticket back link */
 .ticket-back {
-  align-self: flex-start; width: auto; display: inline-flex; align-items: center; gap: 0.3rem;
-  background: transparent; border: 0; border-radius: 6px; padding: 0.35rem 0.4rem; margin-bottom: 0.55rem;
-  color: var(--muted); font-size: var(--fs-sm); font-weight: 600; cursor: pointer;
-  transition: color 0.15s;
-  margin-left: 1.35rem;
+  align-self: flex-start; width: auto; display: inline-flex; align-items: center; gap: 0.35rem;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 999px;
+  padding: 0.35rem 0.8rem; margin: 0.75rem 0 0.6rem 1.35rem;
+  color: var(--ink-soft); font-size: var(--fs-sm); font-weight: 650; cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
 }
-.ticket-back:hover { color: var(--ink); }
-@media (max-width: 600px) { .ticket-back { margin-left: 0.8rem; } }
+.ticket-back svg { width: 14px; height: 14px; }
+.ticket-back:hover { border-color: var(--ink); color: var(--ink); }
+@media (max-width: 600px) { .ticket-back { margin-left: 0.8rem; margin-top: 0.65rem; } }
 
 /* Pagehead aligns with the centered content column, not the viewport edge */
 .content { max-width: var(--content-max); }
