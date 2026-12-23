@@ -50,6 +50,7 @@
   --internal-line: #a3a3a3;
 
   --radius-sm: 8px;
+  --control-h: 2rem;
   --radius: 12px;
   --radius-lg: 16px;
   --ring: 0 0 0 3px rgba(0, 0, 0, 0.22);
@@ -111,7 +112,7 @@ kbd {
 .btn {
   display: inline-flex; align-items: center; gap: 0.45rem;
   border: 1px solid transparent; border-radius: 999px;
-  padding: 0.55rem 1.1rem; cursor: pointer; font-weight: 600; font-size: 0.875rem;
+  padding: 0 1.1rem; height: var(--control-h); cursor: pointer; font-weight: 600; font-size: 0.875rem;
   transition: background 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
   white-space: nowrap;
 }
@@ -126,7 +127,7 @@ kbd {
 .btn-danger:hover { border-color: var(--danger); background: #fef2f2; }
 .btn-block { width: 100%; justify-content: center; }
 .btn-lg { padding: 0.7rem 1.25rem; font-size: 0.95rem; }
-.btn-sm { padding: 0.35rem 0.8rem; font-size: 0.8rem; }
+.btn-sm { padding: 0 0.8rem; height: 1.625rem; font-size: 0.8rem; }
 
 .icon-btn {
   display: inline-flex; align-items: center; justify-content: center;
@@ -139,7 +140,12 @@ kbd {
 /* ───────────────────────── Form controls ───────────────────────── */
 
 input, select, textarea, button { font: inherit; }
-input[type='email'], input[type='text'], input[type='search'], select, textarea {
+input[type='email'], input[type='text'], input[type='search'], select {
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  padding: 0 0.7rem; height: var(--control-h); background: var(--panel); color: var(--ink);
+  transition: border-color 0.15s;
+}
+textarea {
   border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
   padding: 0.55rem 0.7rem; background: var(--panel); color: var(--ink);
   transition: border-color 0.15s;
@@ -155,7 +161,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .search-wrap { position: relative; flex: 1; min-width: 0; }
 .search-wrap svg { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--faint); pointer-events: none; }
 .search-wrap input {
-  width: 100%; padding: 0.55rem 0.75rem 0.55rem 2.35rem; font-size: 0.875rem; border-radius: var(--radius-sm);
+  width: 100%; padding: 0 0.75rem 0 2.35rem; height: var(--control-h); font-size: 0.875rem; border-radius: var(--radius-sm);
 }
 .search-wrap input::placeholder { color: var(--muted); }
 
