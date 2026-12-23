@@ -563,7 +563,6 @@ async function renderTicketDetail(container, data, context = 'ticket') {
   container.innerHTML = `
     ${back}
     <div class="ticket-head">
-      <div class="crumb-mini">${canStaff ? 'Queue' : 'My requests'} <span aria-hidden="true">/</span> Ticket #${escapeHtml(String(ticket.number))}</div>
       <div class="ticket-head-row">
         <div>
           <div class="badges">
