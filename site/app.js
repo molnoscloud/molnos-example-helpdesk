@@ -656,7 +656,7 @@ async function renderTicketDetail(container, data, context = 'ticket') {
     div.innerHTML = `
       ${avatar(entry.author, 'avatar')}
       <div class="bubble-main">
-        <div class="bubble-head"><strong>${escapeHtml(entry.author)}</strong><span>${fmtDate(entry.at)}</span>${entry.internal ? '<span class="badge pending">Internal note</span>' : entry.role === 'agent' ? '<span class="badge resolved" style="background:var(--resolved-soft);color:var(--resolved)">Agent</span>' : ''}</div>
+        <div class="bubble-head"><strong>${escapeHtml(entry.author)}</strong><span>${fmtDate(entry.at)}</span>${entry.internal ? '<span class="badge pending">Internal note</span>' : entry.role === 'agent' ? '<span class="badge resolved" style="background:var(--success-soft);color:var(--success-ink)">Agent</span>' : ''}</div>
         <div class="bubble-body">${escapeHtml(entry.body)}</div>
         <div class="bubble-attachments">${(entry.attachments ?? []).map(attachmentHtml).join('')}</div>
       </div>`;
@@ -932,8 +932,8 @@ function seriesChart(series) {
   const resolvedPts = points('resolved');
   const dots = series
     .flatMap((d, i) => [
-      `<circle cx="${x(i)}" cy="${y(d.created)}" r="2.4" fill="#4a7ac8"><title>${escapeHtml(d.day)} — ${d.created} created</title></circle>`,
-      `<circle cx="${x(i)}" cy="${y(d.resolved)}" r="2.4" fill="#5a8a5a"><title>${escapeHtml(d.day)} — ${d.resolved} resolved</title></circle>`
+      `<circle cx="${x(i)}" cy="${y(d.created)}" r="2.4" fill="#2563eb"><title>${escapeHtml(d.day)} — ${d.created} created</title></circle>`,
+      `<circle cx="${x(i)}" cy="${y(d.resolved)}" r="2.4" fill="#16a34a"><title>${escapeHtml(d.day)} — ${d.resolved} resolved</title></circle>`
     ])
     .join('');
   const labels = series
@@ -944,14 +944,14 @@ function seriesChart(series) {
     <svg class="series-svg" viewBox="0 0 ${w} ${h + labelH}" role="img" aria-label="Tickets created and resolved per day over the last 14 days">
       <defs>
         <linearGradient id="createdFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#4a7ac8" stop-opacity="0.25"/>
-          <stop offset="1" stop-color="#4a7ac8" stop-opacity="0"/>
+          <stop offset="0" stop-color="#2563eb" stop-opacity="0.25"/>
+          <stop offset="1" stop-color="#2563eb" stop-opacity="0"/>
         </linearGradient>
       </defs>
       ${grid}
       <polygon points="${createdPts} ${x(series.length - 1).toFixed(1)},${h} ${pad},${h}" fill="url(#createdFill)"/>
-      <polyline points="${createdPts}" fill="none" stroke="#4a7ac8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-      <polyline points="${resolvedPts}" fill="none" stroke="#5a8a5a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${createdPts}" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${resolvedPts}" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
       ${dots}
       ${labels}
     </svg>`;
@@ -983,7 +983,7 @@ async function loadReports() {
       <div class="chart-card">
         <div class="chart-head">
           <h3>Last 14 days</h3>
-          <div class="chart-legend"><span><span class="legend-dot" style="background:#4a7ac8"></span>created</span><span><span class="legend-dot" style="background:#5a8a5a"></span>resolved</span></div>
+          <div class="chart-legend"><span><span class="legend-dot" style="background:#2563eb"></span>created</span><span><span class="legend-dot" style="background:#16a34a"></span>resolved</span></div>
         </div>
         ${seriesChart(r.series)}
       </div>

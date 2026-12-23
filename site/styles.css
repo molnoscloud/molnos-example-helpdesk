@@ -34,16 +34,16 @@
   --closed: #a3a3a3;
   --closed-soft: #f5f5f5;
   /* molnos-console semantic palette — vivid, used for data & status */
-  --info: #4a7ac8;
-  --info-soft: #e8f0fe;
-  --info-ink: #2f5aa8;
+  --info: #2563eb;
+  --info-soft: #dbeafe;
+  --info-ink: #1e40af;
   --warn: #f59e0b;
   --warn-hover: #d97706;
-  --warn-soft: #fef3c7;
+  --warn-soft: #fde68a;
   --warn-ink: #92400e;
-  --success: #5a8a5a;
-  --success-soft: #e8f4e8;
-  --success-ink: #3f6b3f;
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --success-ink: #166534;
   --danger: #dc2626;
   --danger-soft: #fee2e2;
   --internal: #f7f7f7;
@@ -354,7 +354,6 @@ textarea { resize: vertical; min-height: 4.5rem; }
 
 .filter-row { display: flex; gap: 0.5rem; }
 
-.ticket-list.dense .ticket-item { padding: 0.5rem 0.6rem 0.5rem 0.75rem; }
 .ticket-list.dense .ticket-subject { font-size: 0.84rem; }
 
 .empty-detail { display: grid; place-items: center; text-align: center; gap: 0.15rem; padding: 3.5rem 1.5rem; }
@@ -487,7 +486,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
 .table-wrap { overflow-x: auto; }
 
 .oldest-banner {
-  display: flex; gap: 0.6rem; align-items: center; background: var(--warn-soft); border: 1px solid #f0d78c;
+  display: flex; gap: 0.6rem; align-items: center; background: var(--warn-soft); border: 1px solid #fcd34d;
   color: var(--warn-ink); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; font-size: 0.82rem;
 }
 .oldest-banner svg { width: 16px; height: 16px; flex: 0 0 auto; }
@@ -754,3 +753,18 @@ code { font-size: 0.85em; }
   padding-right: max(1.5rem, calc((100% - var(--content-max)) / 2 + 1.5rem));
 }
 
+
+/* ───────────────────────── Full-bleed divider lines ───────────────────────── */
+
+.panel { --bleed: 1.35rem; }
+@media (max-width: 600px) { .panel { --bleed: 0.8rem; } }
+
+.panel .ticket-list .ticket-item {
+  margin-left: calc(-1 * var(--bleed));
+  margin-right: calc(-1 * var(--bleed));
+  padding-left: var(--bleed);
+  padding-right: var(--bleed);
+}
+.ticket-head { margin: 0 calc(-1 * var(--bleed)) 0.9rem; padding: 0 var(--bleed) 0.8rem; }
+.sidebar-card { margin: 1rem calc(-1 * var(--bleed)) 0; padding: 1rem var(--bleed) 0; }
+.timeline { margin: 1rem calc(-1 * var(--bleed)) 0; padding: 0.85rem var(--bleed) 0; }
