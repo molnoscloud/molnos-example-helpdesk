@@ -17,7 +17,7 @@
     "destroy": "molnos context destroy helpdesk-demo --force",
     "seed": "node scripts/seed.mjs",
     "lint": "node scripts/lint.mjs",
-    "test": "node --test tests/"
+    "test": "node --test \"tests/**/*.test.mjs\""
   },
   "devDependencies": {
     "esbuild": "latest"
