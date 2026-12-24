@@ -129,4 +129,6 @@ Features on display: multi-role RBAC with last-admin protection and first-run cl
 
 ## License
 
-MIT (the example). MolnOS itself is free under its stated terms — see molnos.cloud.
+MIT for this example project.
+
+MolnOS itself is free under its stated terms — see [https://molnos.cloud](molnos.cloud).
