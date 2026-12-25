@@ -87,7 +87,7 @@ Full setup (config, SMTP sink, creating users, ports) is in the [deployment note
 
 ## Deployment notes
 
-- **Instance**: any MolnOS Core 2.x lane works. This example was built and verified against a Node 2.4.0 instance with `molnos.singleProcess: true`. Keep the capability services on a single port set or re-port them; do not reuse an instance you care about.
+- **Instance**: any MolnOS Core 2.x lane works. This example was built and verified against Core 2.6.0 with `molnos.singleProcess: true` — on both the Node lane and the Mikro lane (`mikro` ≥ 0.2.15 recommended; older Mikro profiles lack `String.prototype.localeCompare` and cap concurrent fetches — this example works around both, but those versions crashed under load, which 0.2.16 fixes). Keep the capability services on a single port set or re-port them; do not reuse an instance you care about.
 - **Config sketch**:
 
   ```json
@@ -120,7 +120,7 @@ Full setup (config, SMTP sink, creating users, ports) is in the [deployment note
 ## Verify it yourself
 
 - `npm run lint` and `npm test` run in CI on every push (`.github/workflows/build.yml`): syntax checks and unit tests for the function runtime helpers. The e2e suite stays local — it needs a real MolnOS instance.
-- `node scripts/e2e.mjs` drives a real browser through both roles against a live instance: sign-in, filing, queue filtering, replying, canned responses, reports, audit trail, plus negative-RBAC checks (requesters get 403 on staff endpoints, 404 on tickets they can't see, and never receive internal notes). Last full pass: **all steps green**.
+- `node scripts/e2e.mjs` drives a real browser through both roles against a live instance: sign-in, filing, queue filtering, replying, canned responses, reports, audit trail, plus negative-RBAC checks (requesters get 403 on staff endpoints, 404 on tickets they can't see, and never receive internal notes). Last full pass: **all steps green** (Core 2.6.0, Node and Mikro lanes, December 2026).
 - `node scripts/screenshots.mjs` regenerates every PNG above against a live instance.
 - `node scripts/seed.mjs` rebuilds the 30-ticket demo workload from scratch (combine with `molnos context destroy helpdesk-demo --force && molnos iac apply molnos.json` for a fully reproducible demo). Pass `SAM_TOKEN`/`ADMIN_TOKEN` to skip the magic-link round trips when re-seeding repeatedly.
 - Note: e2e performs real magic-link sign-ins and the auth routes are rate-limited (30 per 15 min per user by default); repeated runs may need a short pause. `SAM_TOKEN`/`ADMIN_TOKEN` env vars inject sessions directly to skip the limiter.

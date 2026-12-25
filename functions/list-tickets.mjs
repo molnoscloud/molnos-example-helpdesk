@@ -6,7 +6,8 @@ import {
   kvGetAll,
   getTicketsByIds,
   resolveTicketIds,
-  err
+  err,
+  compareStrings
 } from './lib.mjs';
 
 /**
@@ -97,7 +98,7 @@ export default async function handler(request, context) {
     return { statusCode: 200, body: { total: tickets.length } };
   }
 
-  tickets.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  tickets.sort((a, b) => compareStrings(String(b.updatedAt), String(a.updatedAt)));
   const sliced = tickets.slice(0, config.pageSizes.list).map(toSummary);
 
   return { statusCode: 200, body: { tickets: sliced, total: sliced.length } };

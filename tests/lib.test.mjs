@@ -38,7 +38,10 @@ test('readStaff reads the roster from the meta table', async () => {
 });
 
 test('kvGet returns null on 404-shaped errors and rethrows the rest', async () => {
-  const notFound = { get: async () => { throw new Error('HTTP 404: not found'); } };
+  // The real platform error for a missing databases key, verbatim:
+  // PikoDB answers 404 → client throws `Service request failed (404): null`
+  // → the bindings bridge flattens it to a bare Error with only this message.
+  const notFound = { get: async () => { throw new Error('Service request failed (404): null'); } };
   assert.equal(await kvGet(notFound, 'table', 'key'), null);
 
   const boom = { get: async () => { throw new Error('connection refused'); } };

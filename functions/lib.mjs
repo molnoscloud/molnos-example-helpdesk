@@ -33,11 +33,27 @@ export async function getCaller(headers) {
 
   if (!response.ok) return null;
 
-  const identity = await response.json().catch(() => null);
+  // Mikro 0.2.15: Response body promises (.json/.text) are native thenables
+  // without user-accessible .then/.catch/.finally — `await` handles them,
+  // property access does not. Use try/await everywhere for body reads.
+  let identity = null;
+  try {
+    identity = await response.json();
+  } catch {
+    identity = null;
+  }
   const email = identity?.metadata?.email;
   if (!email) return null;
   return { email, id: identity?.id ?? identity?.sub ?? identity?.userId ?? null };
 }
+
+/**
+ * Mikro-safe string comparison (ISO timestamps, titles). The Mikro profile
+ * implements String.prototype.localeCompare, but it is not ICU-aware — it is
+ * code-unit order, the same order `<`/`>` use. This keeps the comparison
+ * explicit and independent of the runtime's collation semantics.
+ */
+export const compareStrings = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** @returns {Promise<any|null>} value, or null when the key does not exist (404). */
 export async function kvGet(databases, table, key) {
@@ -143,12 +159,26 @@ export async function resolveTicketIds(databases, indexKey) {
   return Array.isArray(ids) ? ids : [];
 }
 
+/**
+ * Mikro profile bound: at most 16 concurrent HTTP fetches per invocation
+ * (measured — 16 OK, 20 fails with "too many concurrent fetches (profile
+ * bound)"). Each KV read is an internal HTTP fetch, so the fan-out must
+ * stay under that ceiling, with headroom for the identity introspection
+ * fetch. Batches of 8 keep full order and never trip the limit.
+ */
+const CONCURRENT_KV_READS = 8;
+
 /** Fetch full ticket rows for a set of ids (order preserved, misses skipped). */
 export async function getTicketsByIds(databases, ids) {
-  const settled = await Promise.all(
-    ids.map((id) => kvGet(databases, config.tables.tickets, id))
-  );
-  return settled.filter(Boolean);
+  const tickets = [];
+  for (let i = 0; i < ids.length; i += CONCURRENT_KV_READS) {
+    const batch = ids.slice(i, i + CONCURRENT_KV_READS);
+    const settled = await Promise.all(
+      batch.map((id) => kvGet(databases, config.tables.tickets, id))
+    );
+    tickets.push(...settled);
+  }
+  return tickets.filter(Boolean);
 }
 
 /** Append an activity row to a ticket's timeline. */
@@ -178,7 +208,7 @@ export async function listActivity(databases, ticketId) {
   return rows
     .map(([key, value]) => ({ key, ...value }))
     .filter((row) => row.ticketId === ticketId)
-    .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+    .sort((a, b) => compareStrings(String(a.createdAt), String(b.createdAt)));
 }
 
 /** Allocate the next human ticket number (atomic enough on a single node). */

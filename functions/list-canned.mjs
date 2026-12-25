@@ -1,5 +1,5 @@
 import { config } from './config.mjs';
-import { getCaller, kvGetAll, requireStaff, err } from './lib.mjs';
+import { getCaller, kvGetAll, requireStaff, err, compareStrings } from './lib.mjs';
 
 /**
  * @description List canned responses (staff-only). Returns all of them —
@@ -18,7 +18,7 @@ export default async function handler(request, context) {
   const canned = rows
     .map(([, value]) => value)
     .filter(Boolean)
-    .sort((a, b) => String(a.title).localeCompare(String(b.title)));
+    .sort((a, b) => compareStrings(String(a.title), String(b.title)));
 
   return { statusCode: 200, body: { canned } };
 }

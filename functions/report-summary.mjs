@@ -4,7 +4,8 @@ import {
   kvGet,
   kvGetAll,
   requireStaff,
-  err
+  err,
+  compareStrings
 } from './lib.mjs';
 
 const DEFAULT_SLA = { firstResponseMinutes: 240, resolutionMinutes: 1440 };
@@ -81,7 +82,7 @@ export default async function handler(request, context) {
   const openCount = byStatus.open + byStatus.pending;
   const oldestOpen = tickets
     .filter((t) => t.status === 'open' || t.status === 'pending')
-    .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)))[0];
+    .sort((a, b) => compareStrings(String(a.createdAt), String(b.createdAt)))[0];
 
   return {
     statusCode: 200,

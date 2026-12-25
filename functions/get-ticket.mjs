@@ -7,7 +7,8 @@ import {
   isStaffMember,
   isAdminMember,
   listActivity,
-  err
+  err,
+  compareStrings
 } from './lib.mjs';
 
 /**
@@ -53,7 +54,7 @@ export default async function handler(request, context) {
       attachments: attachments ?? [],
       createdAt
     }))
-    .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+    .sort((a, b) => compareStrings(String(a.createdAt), String(b.createdAt)));
 
   const activity = await listActivity(databases, ticketId).then((rows) =>
     rows.map(({ actor, type, summary, createdAt }) => ({

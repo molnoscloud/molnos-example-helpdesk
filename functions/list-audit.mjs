@@ -1,5 +1,5 @@
 import { config } from './config.mjs';
-import { getCaller, kvGetAll, requireStaff, err } from './lib.mjs';
+import { getCaller, kvGetAll, requireStaff, err, compareStrings } from './lib.mjs';
 
 /**
  * @description The audit trail written by the audit-sink function from
@@ -18,7 +18,7 @@ export default async function handler(request, context) {
   const audit = rows
     .map(([, value]) => value)
     .filter(Boolean)
-    .sort((a, b) => String(b.at).localeCompare(String(a.at)))
+    .sort((a, b) => compareStrings(String(b.at), String(a.at)))
     .slice(0, 100);
 
   return { statusCode: 200, body: { audit } };
